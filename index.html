@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دليل التلفزيون</title>
+<title>Where 2 Watch</title>
+<meta property="og:title" content="Where 2 Watch">
+<meta property="og:description" content="دوّر على فيلمك ومسلسلك واعرف القناة والميعاد والتردد">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ahmedsammyy-crypto.github.io/where2watch/">
+<meta property="og:image" content="https://ahmedsammyy-crypto.github.io/where2watch/logo.png">
+<meta name="apple-mobile-web-app-title" content="Where 2 Watch">
+<link rel="apple-touch-icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#04141a;--card:#0a2530;--line:#154050;--txt:#e9f6f5;--mute:#86aab0;--hot:#ffb23e}
@@ -137,6 +144,7 @@ main{padding-bottom:110px}
 .rv{opacity:0;translate:0 40px;transition:opacity .7s,translate .7s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.34,1.8,.5,1)}
 .rv.in{opacity:1;translate:0 0}
 @media(prefers-reduced-motion:reduce){.logo,.float .tile{animation:none}}
+main{min-height:100vh}
 </style>
 </head>
 <body>
@@ -147,7 +155,7 @@ main{padding-bottom:110px}
   <p>دوّر واعرف القناة والميعاد والتردد</p>
 </header>
 <main>
-  <div class="bar"><input id="q" type="search" placeholder="اسم الفيلم أو المسلسل أو القناة" aria-label="بحث"></div>
+  <div class="bar"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="اسم الفيلم أو المسلسل أو القناة" aria-label="بحث"></div>
   <nav class="chips" id="chips" aria-label="نوع القناة"></nav>
   <h2 id="title"></h2>
   <div class="grid" id="out"></div>
@@ -180,7 +188,7 @@ function card(p, now){
 }
 function render(){
   const now = Date.now(), q = norm($("q").value);
-  const list = programs.filter(p => p.e > now && inKind(p.c) && (q ? norm(p.t+" "+(chans[p.c]||{}).name).includes(q) : p.s <= now));
+  const list = programs.filter(p => p.e > now && (q || inKind(p.c)) && (q ? norm(p.t+" "+(chans[p.c]||{}).name).includes(q) : p.s <= now));
   $("title").textContent = (q ? "نتيجة البحث" : "شغال دلوقتي") + (demo ? " (بيانات تجريبية)" : "");
   $("out").innerHTML = list.slice(0,80).map(p => card(p,now)).join("");
   $("msg").innerHTML = list.length ? "" : !programs.some(p => p.e > now)
@@ -257,7 +265,13 @@ document.addEventListener("pointerdown", e => {
   i.className = "rip"; i.style.cssText = `left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;width:${d}px;height:${d}px`;
   b.append(i); setTimeout(() => i.remove(), 600);
 });
-$("q").oninput = render; render(); setInterval(render, 60000);
+function search(){
+  render();
+  if($("q").value.trim()) scrollTo({top: $("title").getBoundingClientRect().top + scrollY - 100, behavior:"instant"});
+  $("title").classList.add("in");
+}
+$("q").oninput = search;
+$("q").onkeydown = e => { if(e.key === "Enter") $("q").blur(); }; render(); setInterval(render, 60000);
 </script>
 </body>
 </html>

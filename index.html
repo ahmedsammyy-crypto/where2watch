@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دليل التلفزيون</title>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04141a;--card:#0a2530;--line:#154050;--txt:#e9f6f5;--mute:#86aab0;--hot:#ffb23e}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--txt);font-family:'El Messiri',system-ui,sans-serif}
+.hero{position:relative;height:min(78vh,620px);min-height:430px;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 70%,#12606a 0,#07262f 45%,var(--bg) 75%)}
+h1{font:400 clamp(64px,17vw,230px)/1.25 'El Messiri',sans-serif;margin-top:4vh;white-space:nowrap;text-align:center}
+.tv{position:absolute;bottom:64px;width:min(560px,86vw);filter:drop-shadow(0 30px 40px #000a)}
+.hero p{position:absolute;bottom:20px;color:var(--mute);padding:0 16px;text-align:center}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#fff2 50%,transparent 58%);transform:translateX(120%);animation:sweep 6s ease-in-out infinite}
+@keyframes sweep{0%{transform:translateX(120%)}45%,100%{transform:translateX(-120%)}}
+@media (prefers-reduced-motion:reduce){.hero::after{animation:none}}
+main{max-width:980px;margin:auto;padding:0 16px 60px}
+.bar{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:2}
+input{width:100%;font:inherit;font-size:18px;padding:15px 20px;border-radius:40px;border:1px solid var(--line);background:var(--card);color:var(--txt)}
+input:focus{outline:2px solid var(--hot)}
+h2{font:400 30px 'El Messiri',sans-serif;margin:18px 0 12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.c b{color:var(--hot)}.c h3{margin:6px 0;font-size:19px}
+.c small,.c a{color:var(--mute);display:block;margin-top:4px;font-size:14px}
+.prog{height:4px;background:var(--line);border-radius:4px;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--hot);border-radius:4px}
+.empty{color:var(--mute);padding:24px 0}
+button{font:inherit;margin-top:12px;padding:10px 20px;border:0;border-radius:30px;background:var(--hot);color:#111;cursor:pointer}
+@media(max-width:600px){.hero{height:430px}h1{font-size:19vw;margin-top:80px}.tv{bottom:52px;width:82vw}}
+
+.hero{background:radial-gradient(circle at 15% 20%,#ff4f8b55,transparent 45%),radial-gradient(circle at 85% 30%,#7b5cff66,transparent 45%),radial-gradient(ellipse at 50% 75%,#12a0a0 0,#07262f 50%,var(--bg) 80%)}
+h1{position:relative;background:linear-gradient(90deg,#ffd166,#ff4f8b,#7b5cff,#3ee6d0,#ffd166);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hue 9s linear infinite}
+@keyframes hue{to{background-position:300%}}
+.side{position:absolute;top:0;width:clamp(48px,13vw,170px);height:100%;overflow:hidden;opacity:.85;border-inline:6px dashed #ffffff33;background:#0006}
+.side.r{right:0}.side.l{left:0}
+.roll{animation:roll 48s linear infinite}.side.l .roll{animation-direction:reverse}
+@keyframes roll{to{transform:translateY(-50%)}}
+.tile{aspect-ratio:2/3;margin:0 8px 10px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:400 clamp(13px,2vw,24px) 'El Messiri',sans-serif;color:#fff;overflow:hidden}
+.tile span{width:62%;line-height:0}.tile svg{width:100%}.tile img,.tile video{width:100%;height:100%;object-fit:cover}
+.tv{z-index:1;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.hero h1,.hero p{z-index:1}
+@media(max-width:600px){.side{width:44px;opacity:.6}.tile{margin:0 3px 6px;border-radius:6px}.tile b{display:none}h1{font-size:15vw}.tv{width:68vw}.hero p{padding:0 50px}}
+@media(min-width:601px){h1{font-size:clamp(56px,10vw,160px)}}
+@media(max-width:600px){.side{width:52px;opacity:.8}.tile span{width:80%}.tv{width:64vw}}
+@media(prefers-reduced-motion:reduce){.roll,.tv,h1{animation:none}}
+.hero{border-radius:0 0 36px 36px;box-shadow:0 16px 50px #12a0a044}
+h1{filter:drop-shadow(0 6px 18px #7b5cff88)}
+#screen{animation:blink 2.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:0}20%,80%{opacity:1}}
+.bar{padding:14px 0;background:linear-gradient(var(--bg) 75%,transparent)}
+input{background:#0d2f3bcc;border:2px solid transparent;background:linear-gradient(#0c2a35,#0c2a35) padding-box,linear-gradient(90deg,#ffd166,#ff4f8b,#7b5cff,#3ee6d0) border-box;box-shadow:0 8px 28px #7b5cff33}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.chips button{margin:0;white-space:nowrap;background:var(--card);color:var(--txt);border:1px solid var(--line)}
+.chips button[aria-pressed=true]{background:linear-gradient(90deg,#ff4f8b,#7b5cff);border-color:transparent;font-weight:700}
+.c{animation:up .4s ease both;border-inline-start:5px solid var(--hot);box-shadow:0 8px 24px #0005}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.ch{display:block;text-decoration:none;color:var(--txt);border-radius:18px;padding:14px;background:linear-gradient(150deg,hsl(var(--h) 60% 30%),hsl(var(--h) 55% 14%))}
+.ch b{display:block;font:400 22px 'El Messiri',sans-serif}.ch small{color:#ffffffb0}
+@media(max-width:600px){.hero{height:500px}h1{white-space:normal;font-size:15vw;line-height:1.15;padding:0 56px;margin-top:36px}}
+@media(prefers-reduced-motion:reduce){#screen,.c{animation:none;opacity:1}}
+dialog{width:min(560px,94vw);max-height:86vh;margin:auto;padding:0 18px 18px;border:1px solid var(--line);border-radius:24px;background:var(--bg);color:var(--txt);direction:rtl}
+dialog::backdrop{background:#000b}
+dialog header{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px}
+dialog header button{margin:0}
+dialog p,dialog a{color:var(--mute)}
+#dlist{list-style:none;padding:0}
+#dlist li{display:flex;gap:14px;padding:12px;border-bottom:1px solid var(--line)}
+#dlist time{color:var(--hot);min-width:84px}
+#dlist li.past{opacity:.45}
+#dlist li.now{background:var(--card);border:1px solid var(--hot);border-radius:14px}
+:root{--bg:#0b0b0c;--card:#17171a;--line:#33333a;--txt:#fff;--mute:#a9a9b0;--hot:#ff2a1f}
+.hero,.hero{background:#fff;height:auto;min-height:0;justify-content:center;padding:8px 0 16px;box-shadow:0 14px 44px #e1060055;border-bottom:6px solid #e10600}
+.hero::after{background:linear-gradient(105deg,transparent 42%,#e1060022 50%,transparent 58%)}
+.hero h1{margin:0;padding:0;background:none;animation:none;filter:none;line-height:0}
+.logo{width:min(560px,100vw - 120px);height:auto;mix-blend-mode:normal}
+.hero p{position:static;color:#111;font-weight:700;padding:0 60px;margin-top:6px}
+.side{background:#111;border-color:#ffffff55;opacity:1}
+input{background:linear-gradient(#17171a,#17171a) padding-box,linear-gradient(90deg,#e10600,#fff,#e10600) border-box;box-shadow:0 8px 28px #e1060033}
+.chips button[aria-pressed=true]{background:#e10600;color:#fff}
+.ch{background:linear-gradient(150deg,#8d0b06,#1a0504);border:1px solid #ff2a1f55}
+.ch:nth-child(even){background:linear-gradient(150deg,#26262b,#0f0f11)}
+button{background:#e10600;color:#fff}
+dialog header button{background:#e10600}
+.c{display:flex;gap:14px}.info{flex:1;min-width:0}
+.poster{width:78px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;flex:none;align-self:flex-start}
+.poster.none{display:grid;place-items:center;font:400 34px 'El Messiri',sans-serif;color:#fff;background:linear-gradient(160deg,#e10600,#140202)}
+#dlist li{align-items:center}#dlist .poster{width:42px;align-self:center;border-radius:8px}#dlist .none{font-size:20px}
+.credit{color:var(--mute);font-size:12px;margin-top:32px}.credit a{color:inherit}
+button,.c a[data-id]{font-weight:700;border:0;border-radius:6px 18px 6px 18px;background:linear-gradient(135deg,#ff2a1f,#b00500);color:#fff;box-shadow:0 5px 0 #5c0200,0 10px 18px #e1060044;transition:transform .12s,box-shadow .12s}
+button:active,.c a[data-id]:active{transform:translateY(5px);box-shadow:0 0 0 #5c0200}
+button:focus-visible,.c a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.c a[data-id]{display:inline-block;padding:8px 18px;margin:12px 0 4px;text-decoration:none;font-size:15px}
+.chips{padding:6px 2px 12px;gap:12px}
+.chips button{padding:10px 26px;background:#1d1d21;box-shadow:0 5px 0 #000,inset 0 0 0 1px #ffffff26}
+.chips button[aria-pressed=true]{background:linear-gradient(135deg,#ff2a1f,#b00500);box-shadow:0 5px 0 #5c0200,0 10px 18px #e1060055}
+body{background:radial-gradient(circle at 10% 30%,#e1060040,transparent 40%),radial-gradient(circle at 90% 65%,#ff5a3c2e,transparent 45%),radial-gradient(circle at 20% 90%,#8a000050,transparent 40%),var(--bg) fixed}
+.bar{background:none}
+button,.c a[data-id],.chips button,.chips button[aria-pressed=true]{position:relative;overflow:hidden;border-radius:999px;border:1px solid #ffffff40;color:#fff;background:linear-gradient(180deg,#ffffff2e,#ffffff0a);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 1px #ffffff80,inset 0 -6px 12px #ffffff14,0 8px 24px #0006;transition:transform .45s cubic-bezier(.34,1.8,.5,1),background .3s,box-shadow .3s}
+.c a[data-id],button:not([data-k]),.chips button[aria-pressed=true]{background:linear-gradient(180deg,#ff6a5fcc,#e10600aa)}
+button:active,.c a[data-id]:active,.chips button:active{transform:scale(.92);box-shadow:inset 0 1px 1px #ffffff80,0 3px 10px #0006}
+.rip{position:absolute;border-radius:50%;background:#ffffff70;pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:rip .6s ease-out forwards}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+input,input:focus{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);background:#ffffff14;border:1px solid #ffffff40;box-shadow:inset 0 1px 1px #ffffff66,0 10px 30px #0007;transition:transform .4s cubic-bezier(.34,1.8,.5,1)}
+input:focus{transform:scale(1.02)}
+.c,.ch,.ch:nth-child(even){border:1px solid #ffffff26;box-shadow:inset 0 1px 1px #ffffff33,0 10px 28px #0005;transition:transform .45s cubic-bezier(.34,1.8,.5,1)}
+.c{background:#ffffff10;border-inline-start:4px solid var(--hot)}
+.ch:active{transform:scale(.95)}
+dialog{border-radius:32px;background:#141416cc;-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+dialog header{background:#141416;margin:0 -18px;padding:0 18px;z-index:2}
+dialog[open]{animation:pop .5s cubic-bezier(.34,1.4,.5,1)}
+@keyframes pop{from{opacity:0;transform:translateY(60px) scale(.94)}}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){dialog[open],.rip{animation:none}button,.c,.ch,input{transition:none}}
+.hero,.hero{background:radial-gradient(ellipse at 50% 45%,#4a0503,#12090a 45%,var(--bg) 75%);border:0;box-shadow:none;border-radius:0;height:92vh;min-height:560px;justify-content:center}
+.hero::after{display:none}
+.hero h1,.hero p{opacity:var(--fade,1);z-index:2}
+.hero h1{transform:scale(calc(.85 + var(--fade,1)*.15))}
+.logo{width:min(420px,74vw);filter:drop-shadow(0 20px 40px #e1060066);animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -10px}}
+.hero p,.hero p{color:#fff;margin-top:18px}
+.orbit{position:absolute;inset:0}
+.float{position:absolute;width:calc(clamp(64px,11vw,150px)*var(--z));opacity:calc(.35 + var(--z)*.6);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.float .tile{margin:0;box-shadow:0 16px 40px #000a,inset 0 1px 1px #ffffff55;animation:drift 7s ease-in-out var(--d) infinite}
+.float .tile b{font-size:14px}
+@keyframes drift{50%{translate:0 -16px;rotate:5deg}}
+@media(max-width:600px){.float .tile b{display:none}.float .tile span{width:60%}}
+.dock{position:fixed;bottom:16px;left:50%;translate:-50% 0;z-index:5;display:flex;gap:4px;padding:6px;border-radius:999px;white-space:nowrap;background:#ffffff1c;border:1px solid #ffffff40;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 1px #ffffff66,0 12px 30px #0008}
+.dock a{font-size:13px;color:#fff;text-decoration:none;font-weight:700;padding:10px 13px;border-radius:999px}
+.dock a:active{background:#e10600}
+main{padding-bottom:110px}
+#chips,#list{scroll-margin-top:90px}
+.rv{opacity:0;translate:0 40px;transition:opacity .7s,translate .7s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.34,1.8,.5,1)}
+.rv.in{opacity:1;translate:0 0}
+@media(prefers-reduced-motion:reduce){.logo,.float .tile{animation:none}}
+</style>
+</head>
+<body>
+<nav class="dock"><a href="#top">الرئيسية</a><a href="#chips">شغال دلوقتي</a><a href="#list">القنوات</a></nav>
+<header class="hero" id="top">
+  <div class="orbit" id="orbit" aria-hidden="true"></div>
+  <h1><img class="logo" src="logo.png" alt="Where 2 Watch"></h1>
+  <p>دوّر واعرف القناة والميعاد والتردد</p>
+</header>
+<main>
+  <div class="bar"><input id="q" type="search" placeholder="اسم الفيلم أو المسلسل أو القناة" aria-label="بحث"></div>
+  <nav class="chips" id="chips" aria-label="نوع القناة"></nav>
+  <h2 id="title"></h2>
+  <div class="grid" id="out"></div>
+  <div class="empty" id="msg"></div>
+  <h2>القنوات والترددات</h2>
+  <div class="list" id="list"></div>
+<p class="credit">البوسترات من <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</main>
+<dialog id="day" aria-labelledby="dname"><header><h2 id="dname"></h2><button id="close">قفل</button></header><p id="dinfo"></p><ol id="dlist"></ol></dialog>
+<script src="channels.js"></script>
+<script src="data.js"></script>
+<script>
+const APP_NAME = "Where 2 Watch"; // غيّر الاسم من هنا
+document.title = APP_NAME;
+const $ = id => document.getElementById(id);
+const chans = Object.fromEntries((window.CHANNELS||[]).map(c => [c.id, c]));
+let programs = (window.TV||{}).programs || [], demo = false;
+const norm = s => s.toLowerCase().replace(/[\u064B-\u0652]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
+const esc = s => String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const fmt = t => new Date(t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",hour:"numeric",minute:"2-digit"});
+const art = p => p.img ? `<img class="poster" src="${esc(p.img)}" alt="بوستر ${esc(p.t)}" loading="lazy">` : `<div class="poster none">${esc(p.t.trim()[0])}</div>`;
+function card(p, now){
+  const c = chans[p.c]; if(!c) return "";
+  const live = p.s <= now && now < p.e;
+  return `<article class="c">${art(p)}<div class="info"><b>${esc(c.name)}</b><h3>${esc(p.t)}</h3>
+  <small>${live ? "شغال دلوقتي" : fmt(p.s)}</small>
+  <small>التردد: ${c.freq ? esc(c.freq) : "لسه متضافش"}</small>
+  <a href="#" data-id="${c.id}">جدول النهارده</a>
+  ${live ? `<div class="prog"><i style="width:${(now-p.s)/(p.e-p.s)*100}%"></i></div>` : ""}</div></article>`;
+}
+function render(){
+  const now = Date.now(), q = norm($("q").value);
+  const list = programs.filter(p => p.e > now && inKind(p.c) && (q ? norm(p.t+" "+(chans[p.c]||{}).name).includes(q) : p.s <= now));
+  $("title").textContent = (q ? "نتيجة البحث" : "شغال دلوقتي") + (demo ? " (بيانات تجريبية)" : "");
+  $("out").innerHTML = list.slice(0,80).map(p => card(p,now)).join("");
+  $("msg").innerHTML = list.length ? "" : !programs.some(p => p.e > now)
+    ? 'الجدول لسه متحدثش.<br><button id="demo">جرّب الشكل ببيانات تجريبية</button>'
+    : "مفيش نتيجة في جدول النهارده وبكرة.";
+  const b = $("demo");
+  if(b) b.onclick = () => {
+    demo = true; const t = Date.now();
+    programs = (window.CHANNELS||[]).flatMap((c,i) => Array.from({length:24},(_,k) => { const s = t-(i%9+1)*6e5+(k-12)*72e5; return {c:c.id,t:"برنامج تجريبي "+(k+1),s,e:s+72e5}; }));
+    render();
+  };
+}
+// صورك وفيديوهاتك (اللي من حقك تستخدمها): حطها في فولدر media واكتب أساميها هنا
+const MEDIA = []; // مثال: ["media/1.jpg","media/2.mp4"]
+const svg = d => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ART = [
+ ['<path d="M8 20h32v20H8zM8 20l-2-8 31-6 2 8zM15 10l5 7M25 8l5 7"/>',"كوميدي","#e10600,#7a0000"],
+ ['<circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="3"/><circle cx="24" cy="14" r="4"/><circle cx="24" cy="34" r="4"/><circle cx="14" cy="24" r="4"/><circle cx="34" cy="24" r="4"/>',"أكشن","#2a2a2a,#000"],
+ ['<path d="M6 16h24v18H6zM30 22l12-6v18l-12-6"/><circle cx="12" cy="10" r="5"/><circle cx="25" cy="10" r="5"/>',"دراما","#ff2a1f,#a00000"],
+ ['<path d="M6 14h36v7a4 4 0 000 8v7H6v-7a4 4 0 000-8zM30 16v3M30 23v3M30 30v3"/>',"رومانسي","#3a3a3a,#111"],
+ ['<path d="M13 20l4 22h14l4-22zM21 20l1 22M27 20l-1 22"/><path d="M13 20a6 6 0 016-8 6 6 0 0110 0 6 6 0 016 8"/>',"غموض","#c40000,#4d0000"],
+ ['<path d="M11 6h26v36H11zM17 6v36M31 6v36M11 15h6M11 24h6M11 33h6M31 15h6M31 24h6M31 33h6"/>',"كلاسيكيات","#222,#000"]
+].map(a => [svg(a[0]),a[1],a[2]]);
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const items = MEDIA.length ? MEDIA : programs.filter(p => p.img).map(p => p.img).slice(0,12);
+const spots = [[4,12,1],[80,9,.8],[10,38,.7],[84,34,1],[3,66,.9],[78,63,.75],[22,82,.6],[64,84,.85],[30,7,.55],[60,3,.5]];
+$("orbit").innerHTML = spots.map(([x,y,z],i) => {
+  const m = items.length ? items[i % items.length] : ART[i % ART.length];
+  const inner = typeof m === "string" ? (/\.(mp4|webm)$/i.test(m) ? `<video src="${m}" autoplay muted loop playsinline></video>` : `<img src="${m}" alt="">`) : `<span>${m[0]}</span><b>${m[1]}</b>`;
+  return `<div class="float" data-z="${z}" style="left:${x}%;top:${y}%;--z:${z};--d:${-i*1.3}s"><div class="tile" ${typeof m === "string" ? "" : `style="background:linear-gradient(160deg,${m[2]})"`}>${inner}</div></div>`;
+}).join("");
+if(!calm){
+  const floats = document.querySelectorAll(".float"), hero = document.querySelector(".hero");
+  addEventListener("scroll", () => {
+    const y = scrollY;
+    floats.forEach(f => f.style.translate = `0 ${-y*f.dataset.z*.18}px`);
+    hero.style.setProperty("--fade", Math.max(.45, 1 - y/900));
+  }, {passive:true});
+  hero.addEventListener("pointermove", e => {
+    const dx = e.clientX/innerWidth - .5, dy = e.clientY/innerHeight - .5;
+    floats.forEach(f => f.style.transform = `translate(${dx*40*f.dataset.z}px,${dy*40*f.dataset.z}px)`);
+  });
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }));
+  const watch = () => document.querySelectorAll("main h2,.ch").forEach(el => { if(!el.classList.contains("in")){ el.classList.add("rv"); io.observe(el); } });
+  new MutationObserver(watch).observe($("list"), {childList:true}); setTimeout(watch);
+}
+const KINDS = {"الكل":null,"أفلام":["1128","1130","1132","1259","1289","1148","1217","1323"],"مسلسلات":["1194","1399","1147","1292","1134","1199","1223","1227","1156"]};
+let kind = "الكل";
+function inKind(id){ return !KINDS[kind] || KINDS[kind].includes((chans[id]||{}).site); }
+function drawChannels(){
+  $("chips").innerHTML = Object.keys(KINDS).map(k => `<button aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join("");
+  $("list").innerHTML = (window.CHANNELS||[]).filter(c => inKind(c.id)).map((c,i) => `<a class="ch" href="#" data-id="${c.id}"><b>${esc(c.name)}</b><small>${c.freq ? "التردد: "+esc(c.freq) : "التردد لسه متضافش"}</small></a>`).join("");
+}
+$("chips").onclick = e => { const k = e.target.dataset.k; if(k){ kind = k; drawChannels(); render(); } };
+drawChannels();
+const day = t => new Date(t).toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"});
+const hour = t => new Date(t).toLocaleTimeString("ar-EG",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit"});
+function openDay(id){
+  const c = chans[id], now = Date.now(), today = day(now);
+  const list = programs.filter(p => p.c === id && (day(p.s) === today || (p.s <= now && now < p.e))).sort((a,b) => a.s-b.s);
+  $("dname").textContent = c.name;
+  $("dinfo").innerHTML = `التردد: ${c.freq ? esc(c.freq) : "لسه متضافش"}${demo ? " | بيانات تجريبية مش حقيقية" : ""}`;
+  $("dlist").innerHTML = list.length
+    ? list.map(p => `<li class="${p.e<=now?"past":p.s<=now?"now":""}"><time>${hour(p.s)}</time>${art(p)}<span>${esc(p.t)}${p.s<=now&&now<p.e?" (شغال دلوقتي)":""}</span></li>`).join("")
+    : `<li>جدول النهارده لسه متحدثش. <a href="https://elcinema.com/tvguide/${c.site}/" target="_blank" rel="noopener">شوفه في السينما.كوم</a></li>`;
+  $("day").showModal();
+  const n = $("dlist").querySelector(".now"); if(n) n.scrollIntoView({block:"center"});
+}
+document.addEventListener("click", e => { const a = e.target.closest("[data-id]"); if(a){ e.preventDefault(); openDay(a.dataset.id); } });
+$("close").onclick = () => $("day").close();
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest("button,.c a[data-id]"); if(!b) return;
+  const r = b.getBoundingClientRect(), i = document.createElement("i"), d = r.width*2;
+  i.className = "rip"; i.style.cssText = `left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;width:${d}px;height:${d}px`;
+  b.append(i); setTimeout(() => i.remove(), 600);
+});
+$("q").oninput = render; render(); setInterval(render, 60000);
+</script>
+</body>
+</html>

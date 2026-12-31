@@ -1,0 +1,182 @@
+[
+ {
+  "id": "MBC2.ae@SD",
+  "name": "إم بي سي 2",
+  "site": "1128",
+  "freq": "11938 أفقي"
+ },
+ {
+  "id": "MBC1.ae@SD",
+  "name": "إم بي سي",
+  "site": "1127",
+  "freq": "11938 أفقي"
+ },
+ {
+  "id": "MBC4.ae@SD",
+  "name": "إم بي سي 4",
+  "site": "1129",
+  "freq": ""
+ },
+ {
+  "id": "MBCAction.ae@SD",
+  "name": "إم بي سي أكشن",
+  "site": "1130",
+  "freq": ""
+ },
+ {
+  "id": "MBCMax.ae@SD",
+  "name": "إم بي سي ماكس",
+  "site": "1132",
+  "freq": ""
+ },
+ {
+  "id": "MBCMasr.eg@SD",
+  "name": "إم بي سي مصر",
+  "site": "1239",
+  "freq": ""
+ },
+ {
+  "id": "MBCMasr2.eg@SD",
+  "name": "إم بي سي مصر 2",
+  "site": "1278",
+  "freq": "12322"
+ },
+ {
+  "id": "MBCDrama.ae@SD",
+  "name": "إم بي سي دراما",
+  "site": "1194",
+  "freq": "11938 أفقي"
+ },
+ {
+  "id": "MBCMasrDrama.sa@SD",
+  "name": "إم بي سي مصر دراما",
+  "site": "1399",
+  "freq": ""
+ },
+ {
+  "id": "MBCBollywood.ae@SD",
+  "name": "إم بي سي بوليوود",
+  "site": "1259",
+  "freq": ""
+ },
+ {
+  "id": "MBC5.ae@SD",
+  "name": "إم بي سي 5",
+  "site": "1354",
+  "freq": ""
+ },
+ {
+  "id": "RotanaCinemaKSA.sa@SD",
+  "name": "روتانا سينما",
+  "site": "1289",
+  "freq": ""
+ },
+ {
+  "id": "RotanaCinemaEgypt.eg@SD",
+  "name": "روتانا سينما مصر",
+  "site": "1148",
+  "freq": ""
+ },
+ {
+  "id": "RotanaClassic.sa@SD",
+  "name": "روتانا كلاسيك",
+  "site": "1217",
+  "freq": ""
+ },
+ {
+  "id": "RotanaDrama.sa@SD",
+  "name": "روتانا دراما",
+  "site": "1147",
+  "freq": ""
+ },
+ {
+  "id": "RotanaComedy.sa@SD",
+  "name": "روتانا كوميدي",
+  "site": "1358",
+  "freq": ""
+ },
+ {
+  "id": "DMC.eg@SD",
+  "name": "دي إم سي",
+  "site": "1290",
+  "freq": ""
+ },
+ {
+  "id": "DMCDrama.eg@SD",
+  "name": "دي إم سي دراما",
+  "site": "1292",
+  "freq": ""
+ },
+ {
+  "id": "OnE.eg@SD",
+  "name": "أون إي",
+  "site": "1203",
+  "freq": ""
+ },
+ {
+  "id": "OnDrama.eg@SD",
+  "name": "أون دراما",
+  "site": "1134",
+  "freq": ""
+ },
+ {
+  "id": "CBC.eg@SD",
+  "name": "سي بي سي",
+  "site": "1198",
+  "freq": ""
+ },
+ {
+  "id": "CBCDrama.eg@SD",
+  "name": "سي بي سي دراما",
+  "site": "1199",
+  "freq": ""
+ },
+ {
+  "id": "AlhayatTV.eg@SD",
+  "name": "الحياة",
+  "site": "1137",
+  "freq": ""
+ },
+ {
+  "id": "AlNahar.eg@SD",
+  "name": "النهار",
+  "site": "1193",
+  "freq": ""
+ },
+ {
+  "id": "AlNaharDrama.eg@SD",
+  "name": "النهار دراما",
+  "site": "1223",
+  "freq": ""
+ },
+ {
+  "id": "SadaElbalad.eg@SD",
+  "name": "صدى البلد",
+  "site": "1226",
+  "freq": ""
+ },
+ {
+  "id": "SadaElbaladDrama.eg@SD",
+  "name": "صدى البلد دراما",
+  "site": "1227",
+  "freq": ""
+ },
+ {
+  "id": "NileDrama.eg@SD",
+  "name": "نايل دراما",
+  "site": "1156",
+  "freq": ""
+ },
+ {
+  "id": "ERTU1.eg@SD",
+  "name": "قناة مصر الأولى",
+  "site": "1101",
+  "freq": ""
+ },
+ {
+  "id": "beINMovies2Action.qa@SD",
+  "name": "بي إن موفيز أكشن",
+  "site": "1323",
+  "freq": ""
+ }
+]

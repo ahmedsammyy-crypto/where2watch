@@ -205,6 +205,8 @@ dialog header button:hover{background:#ffffff2e;filter:none}
 .dock a{display:flex;align-items:center;min-height:38px;padding:0 14px;transition:background .15s}
 .dock a[aria-current=true]{background:linear-gradient(135deg,#ff2a1f,#b80500);box-shadow:0 4px 12px #e1060055}
 .chips button{min-height:38px;padding:0 16px;border-radius:999px;font-size:14px;box-shadow:none}
+.ch .nosch{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#ffd9d6;background:#0000004d;border:1px solid #ffffff2e;border-radius:8px;padding:2px 8px}
+#dlist .empty-sch{color:var(--mute);padding:14px 4px}
 .poster.none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:repeating-linear-gradient(135deg,#1c1c21 0 7px,#17171a 7px 14px);border:1px solid #ffffff14;color:#8d8d97;font:600 20px 'El Messiri',sans-serif;line-height:1;text-align:center;padding:4px}
 .poster.none svg{width:17px;height:17px;opacity:.5;flex:none}
 .poster.none b{font-weight:600;color:#adadb8}
@@ -338,7 +340,8 @@ function inView(id){ const sport = (chans[id]||{}).kind === "رياضة"; return
 function inKind(id){ const c = chans[id]||{}; return view === "sports" || kind === "الكل" || c.kind === kind || KINDS[kind].includes(c.site); }
 function drawChannels(){
   $("chips").innerHTML = Object.keys(KINDS).map(k => `<button aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join("");
-  $("list").innerHTML = (window.CHANNELS||[]).filter(c => inView(c.id) && inKind(c.id)).map((c,i) => `<a class="ch" href="#" data-id="${c.id}"><b>${esc(c.name)}</b><small>${c.freq ? "التردد: "+freqLabel(c) : "التردد لسه متضافش"}</small></a>`).join("");
+  const sched = new Set(programs.map(p => p.c));
+  $("list").innerHTML = (window.CHANNELS||[]).filter(c => inView(c.id) && inKind(c.id)).map((c,i) => `<a class="ch" href="#" data-id="${c.id}"><b>${esc(c.name)}</b><small>${c.freq ? "التردد: "+freqLabel(c) : "التردد لسه متضافش"}</small>${sched.has(c.id) ? "" : '<span class="nosch">مفيش جدول متاح</span>'}</a>`).join("");
 }
 $("chips").onclick = e => { const k = e.target.dataset.k; if(k){ kind = k; drawChannels(); render(); } };
 drawChannels();
@@ -351,7 +354,9 @@ function openDay(id){
   $("dinfo").innerHTML = `التردد: ${freqLabel(c)}${demo ? " | بيانات تجريبية مش حقيقية" : ""}`;
   $("dlist").innerHTML = list.length
     ? list.map(p => `<li class="${p.e<=now?"past":p.s<=now?"now":""}"><time>${hour(p.s)}</time>${art(p)}<span>${esc(p.t)}${p.s<=now&&now<p.e?" (شغال دلوقتي)":""}</span></li>`).join("")
-    : `<li>جدول النهارده لسه متحدثش. <a href="https://elcinema.com/tvguide/${c.site}" target="_blank" rel="noopener">${c.site ? "شوفه في السينما.كوم" : ""}</a></li>`;
+    : c.site && String(c.site).match(/^\d+$/)
+      ? `<li class="empty-sch">مفيش جدول متاح للقناة دي دلوقتي. <a href="https://elcinema.com/tvguide/${c.site}" target="_blank" rel="noopener">شوفه في السينما.كوم</a></li>`
+      : `<li class="empty-sch">مفيش جدول متاح للقناة دي — مصدر الجدول مش بينشر مواعيدها.</li>`;
   $("day").showModal();
   const n = $("dlist").querySelector(".now"); if(n) n.scrollIntoView({block:"center"});
 }

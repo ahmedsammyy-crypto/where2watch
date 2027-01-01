@@ -397,14 +397,24 @@ const day = t => new Date(t).toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"
 const hour = t => new Date(t).toLocaleTimeString("ar-EG",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit"});
 function openDay(id){
   const c = chans[id], now = Date.now(), today = day(now);
-  const list = programs.filter(p => p.c === id && (day(p.s) === today || (p.s <= now && now < p.e))).sort((a,b) => a.s-b.s);
+  let list = programs.filter(p => p.c === id && (day(p.s) === today || (p.s <= now && now < p.e))).sort((a,b) => a.s-b.s);
+  let note = "";
+  const hasAny = programs.some(p => p.c === id);
+  if(!list.length && hasAny){
+    // القناة عندها جدول بس مفيش برامج النهارده — نعرض أقرب البرامج الجاية بدل ما نقول مفيش جدول
+    const nxt = programs.filter(p => p.c === id && p.e > now).sort((a,b) => a.s-b.s);
+    if(nxt.length){ list = nxt.slice(0,30); note = "مفيش برامج النهارده على القناة دي — دي أقرب البرامج الجاية:"; }
+  }
   $("dname").textContent = c.name;
   $("dinfo").innerHTML = `التردد: ${freqLabel(c)}${demo ? " | بيانات تجريبية مش حقيقية" : ""}`;
-  $("dlist").innerHTML = list.length
-    ? list.map(p => `<li class="${p.e<=now?"past":p.s<=now?"now":""}"><time>${hour(p.s)}</time>${art(p)}<span>${esc(p.t)}${p.s<=now&&now<p.e?" (شغال دلوقتي)":""}</span></li>`).join("")
-    : c.site && String(c.site).match(/^\d+$/)
-      ? `<li class="empty-sch">مفيش جدول متاح للقناة دي دلوقتي. <a href="https://elcinema.com/tvguide/${c.site}" target="_blank" rel="noopener">شوفه في السينما.كوم</a></li>`
-      : `<li class="empty-sch">مفيش جدول متاح للقناة دي — مصدر الجدول مش بينشر مواعيدها.</li>`;
+  const head = note ? `<li class="empty-sch">${note}</li>` : "";
+  $("dlist").innerHTML = head + (list.length
+    ? list.map(p => `<li class="${p.e<=now?"past":p.s<=now?"now":""}"><time>${hour(p.s)}${day(p.s)===today ? "" : " · " + new Date(p.s).toLocaleDateString("ar-EG",{timeZone:"Africa/Cairo",day:"numeric",month:"numeric"})}</time>${art(p)}<span>${esc(p.t)}${p.s<=now&&now<p.e?" (شغال دلوقتي)":""}</span></li>`).join("")
+    : (hasAny
+        ? `<li class="empty-sch">مفيش برامج مسجلة للقناة دي بعد كده.</li>`
+        : (c.site && String(c.site).match(/^\d+$/)
+            ? `<li class="empty-sch">مفيش جدول متاح للقناة دي — المصدر مش بينشر مواعيدها. <a href="https://elcinema.com/tvguide/${c.site}" target="_blank" rel="noopener">شوفه في السينما.كوم</a></li>`
+            : `<li class="empty-sch">مفيش جدول متاح للقناة دي — مصدر الجدول مش بينشر مواعيدها.</li>`)));
   $("day").showModal();
   const n = $("dlist").querySelector(".now"); if(n) n.scrollIntoView({block:"center"});
 }

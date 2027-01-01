@@ -15,6 +15,57 @@ for p in ET.parse(src).getroot().findall("programme"):
         progs.append({"c": p.get("channel"), "t": title, "s": ms(p.get("start")), "e": ms(p.get("stop"))})
 if not progs:
     sys.exit("الجدول فاضي: مش هنمسح البيانات القديمة")
+# تظبيط المواعيد: elcinema بيعرض الوقت حسب مكان السيرفر، فبنقارن بصفحة "يعرض الآن" ونصحح الفرق
+MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+def now_page(html, now):  # [(رقم القناة, الاسم, الوقت زي ما الصفحة عارضاه)]
+    rx = re.compile(r'tvguide/(\d+)|href="[^"]*/work/\d+/?"[^>]*>([^<]+)<|(\d{1,2})\s+(' + "|".join(MONTHS) + r')\s+(\d{1,2}):(\d\d)\s*(صباح|مساء)')
+    out, ch, title = [], None, ""
+    for m in rx.finditer(html):
+        if m[1]:
+            ch = m[1]
+        elif m[2]:
+            title = m[2].strip() or title
+        elif ch and title:
+            h = int(m[5]) % 12 + (12 if m[7] == "مساء" else 0)
+            dates = [dt.datetime(y, MONTHS.index(m[4]) + 1, int(m[3]), h, int(m[6]), tzinfo=dt.timezone.utc) for y in (now.year - 1, now.year, now.year + 1)]
+            out.append((ch, title, min(dates, key=lambda d: abs(d - now))))
+            title = ""
+    return out
+def fix_times(progs, html=None, now=None):
+    now = now or dt.datetime.now(dt.timezone.utc)
+    if html is None:
+        req = urllib.request.Request("https://elcinema.com/tvsummary/now/", headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            html = r.read().decode("utf-8")
+    items = now_page(html, now)
+    if not items:
+        return print("تظبيط الوقت: معرفتش أقرا الصفحة")
+    # توقيت الصفحة = أحدث برنامج بدأ، مقرب لأقرب ساعة لفوق
+    zone = dt.timedelta(hours=-(-(max(x[2] for x in items) - now - dt.timedelta(minutes=5)).total_seconds() // 3600))
+    ids = {c.get("xmltv_id"): c.get("site_id") for c in ET.parse("channels.xml").getroot() if c.get("site") == "elcinema.com"}
+    deltas = []
+    for ch, title, wall in items:
+        real = int((wall - zone).timestamp() * 1000)
+        same = [real - p["s"] for p in progs if ids.get(p["c"]) == ch and p["t"] == title]
+        if same:
+            d = min(same, key=abs)
+            if abs(d) <= 14 * 3600000:
+                deltas.append(d)
+    if len(deltas) < 3:
+        return print("تظبيط الوقت: مطابقات قليلة", len(deltas))
+    shift = round(sorted(deltas)[len(deltas) // 2] / 900000) * 900000
+    for p in progs:
+        if p["c"] in ids:
+            p["s"] += shift
+            p["e"] += shift
+    print("تظبيط الوقت:", shift / 3600000, "ساعة من", len(deltas), "مطابقة")
+try:
+    fix_times(progs)
+except Exception as ex:
+    print("تظبيط الوقت فشل:", ex)
+for site in ("elcinema.com", "sat.tv", "bein.com"):
+    got = {c.get("xmltv_id") for c in ET.parse("channels.xml").getroot() if c.get("site") == site}
+    print(site, sum(p["c"] in got for p in progs), "برنامج")
 progs.sort(key=lambda x: x["s"])
 # بوسترات من TMDB (لو TMDB_KEY متضاف). بنقبل المطابقة التامة للاسم بس
 def clean(t):

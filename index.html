@@ -217,6 +217,8 @@ dialog header button:hover{background:#ffffff2e;filter:none}
 .ch{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:13px 14px 14px}
 .ch .logo-ch{width:40px;height:40px;object-fit:contain;margin-bottom:3px;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px #ffffffb0) drop-shadow(0 2px 3px #000a)}
 .ch b{display:block;font:400 20px 'El Messiri',sans-serif;line-height:1.25}
+.statusline{margin:-6px 0 12px;color:var(--mute);font-size:13px}
+.statusline:empty{display:none}
 /* صور الهدافين */
 .plrow{display:flex;align-items:center;gap:9px;min-width:0}
 .plrow img,.plrow i{width:30px;height:30px;border-radius:50%;flex:none;object-fit:cover;background:#2a2a31;display:grid;place-items:center;font:600 12px 'El Messiri',sans-serif;color:#b9b9c2;font-style:normal;box-shadow:inset 0 0 0 1px #ffffff1f}
@@ -248,6 +250,7 @@ dialog header button:hover{background:#ffffff2e;filter:none}
   <div class="bar"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="اسم الفيلم أو المسلسل أو القناة" aria-label="بحث"></div>
   <nav class="chips" id="chips" aria-label="نوع القناة"></nav>
   <h2 id="title"></h2>
+  <p id="status" class="statusline"></p>
   <div class="grid" id="out"></div>
   <div class="empty" id="msg"></div>
   <h2 id="mh">مواعيد الماتشات</h2>
@@ -318,12 +321,27 @@ function card(p, now){
 }
 function render(){
   const now = Date.now(), q = norm($("q").value);
-  const list = programs.filter(p => p.e > now && inView(p.c) && (q || inKind(p.c)) && (q ? norm(p.t+" "+(chans[p.c]||{}).name).includes(q) : p.s <= now));
-  $("title").textContent = (q ? "نتيجة البحث" : "شغال دلوقتي") + (demo ? " (بيانات تجريبية)" : "");
+  let list = programs.filter(p => p.e > now && inView(p.c) && (q || inKind(p.c)) && (q ? norm(p.t+" "+(chans[p.c]||{}).name).includes(q) : p.s <= now));
+  let upcoming = false;
+  if(!q && !list.length){
+    // مفيش حاجة شغالة دلوقتي (بتحصل بعد نص الليل): نعرض أقرب برنامج جاي على كل قناة
+    const next = {};
+    for(const p of programs){
+      if(p.s > now && inView(p.c) && inKind(p.c)){ const c = next[p.c]; if(!c || p.s < c.s) next[p.c] = p; }
+    }
+    list = Object.values(next).sort((a,b) => a.s - b.s);
+    upcoming = list.length > 0;
+  }
+  $("title").textContent = (q ? "نتيجة البحث" : upcoming ? "اللي جاي" : "شغال دلوقتي") + (demo ? " (بيانات تجريبية)" : "");
   $("out").innerHTML = list.slice(0,80).map(p => card(p,now)).join("");
+  const liveN = programs.filter(p => p.s <= now && now < p.e && inView(p.c)).length;
+  const soon = programs.filter(p => p.s > now && inView(p.c)).length;
+  $("status").textContent = q ? "" : liveN
+    ? `شغال دلوقتي على ${liveN} قناة`
+    : (soon ? `مفيش برنامج مجدول الساعة دي · أقرب ${Math.min(soon,80)} برنامج جاي تحت` : "");
   $("msg").innerHTML = list.length ? "" : !programs.some(p => p.e > now)
     ? 'الجدول لسه متحدثش.<br><button id="demo">جرّب الشكل ببيانات تجريبية</button>'
-    : "مفيش نتيجة في جدول النهارده وبكرة.";
+    : "مفيش برامج مجدولة على القنوات دي دلوقتي. جرّب تاب «الماتشات» أو دوّر باسم البرنامج.";
   const b = $("demo");
   if(b) b.onclick = () => {
     demo = true; const t = Date.now();

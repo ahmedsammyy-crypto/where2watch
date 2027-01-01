@@ -1,0 +1,36 @@
+name: discover-channels
+
+# فحص يومي: يدوّر على صفحات القنوات اللي ملهاش جدول في دليل السينما.كوم،
+# ولو لقى صفحة لقناة ناقصة بيسجّل رقمها في channels.js، والسحب العادي بعدها
+# بياخد الجدول لو موجود. كمان بيشغّل السحب فورًا بعد ما يلاقي حاجة.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Search elcinema guide ids for missing channels
+        id: find
+        run: |
+          python3 scripts/discover_channels.py channels.js | tee /tmp/out.txt
+          if grep -q "اتحدثت" /tmp/out.txt; then echo "changed=1" >> $GITHUB_OUTPUT; fi
+      - name: Commit channels.js if changed
+        if: steps.find.outputs.changed == '1'
+        continue-on-error: true
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add channels.js
+          git commit -m "قنوات: أرقام صفحات جديدة من دليل السينما.كوم [skip ci]"
+          git push

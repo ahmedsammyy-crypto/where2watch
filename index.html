@@ -258,7 +258,7 @@ table.st.info td:first-child{opacity:.6;width:6em}
 </style>
 </head>
 <body>
-<nav class="dock"><a href="#home">الرئيسية</a><a href="#matches">الماتشات</a><a href="#sports">الرياضة</a><a href="#channels">القنوات</a></nav>
+<nav class="dock"><a href="#home">الرئيسية</a><a href="#matches">الماتشات</a><a href="#channels">القنوات</a></nav>
 <button id="install" hidden>ثبّت التطبيق</button>
 <span id="brand" aria-hidden="true">SAM GROUP</span>
 <button id="refresh" hidden aria-label="تحديث"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 10-2.3 6"/><path d="M20 5v6h-6"/></svg> تحديث</button>
@@ -282,8 +282,8 @@ table.st.info td:first-child{opacity:.6;width:6em}
 </main>
 <dialog id="stats" aria-labelledby="sname"><header><h2 id="sname"></h2><button id="sclose">قفل</button></header><div id="sbody"></div></dialog>
 <dialog id="day" aria-labelledby="dname"><header><h2 id="dname"></h2><button id="close">قفل</button></header><p id="dinfo"></p><ol id="dlist"></ol></dialog>
-<script src="channels.js"></script>
-<script src="data.js"></script>
+<script src="channels.js?v=3"></script>
+<script src="data.js?v=3"></script>
 <script>
 const APP_NAME = "Where 2 Watch"; // غيّر الاسم من هنا
 document.title = APP_NAME;
@@ -597,7 +597,7 @@ fetch("media/eg-cup.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
 $("q").oninput = search;
 function show(){
   const h = location.hash.slice(1);
-  view = ["matches","sports","channels"].includes(h) ? h : "home";
+  view = ["matches","channels"].includes(h) ? h : "home";
   document.body.dataset.view = view;
   $("q").value = ""; kind = "الكل";
   $("q").placeholder = view === "matches" ? "اسم الفريق أو الدوري" : "اسم الفيلم أو المسلسل أو القناة";

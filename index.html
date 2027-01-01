@@ -172,6 +172,7 @@ input,input:focus{background:#221517;transform:none}
 .hero.off .float .tile{animation-play-state:paused}
 .float .tile{box-shadow:0 8px 16px #0008}
 body:not([data-view=home]) main{padding-top:8px}
+.live{display:block;font-style:normal;font-size:12px;color:#fff;background:#e10600;border-radius:99px;padding:0 8px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -292,14 +293,14 @@ function search(){
 const logo = u => u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : "";
 function drawMatches(){
   const q = norm($("q").value), now = Date.now();
-  const all = ((window.TV||{}).matches||[]).filter(m => m.s > now - 108e5 && norm(m.h+" "+m.a+" "+m.l).includes(q));
+  const all = ((window.TV||{}).matches||[]).filter(m => m.s > now - 864e5 && norm(m.h+" "+m.a+" "+m.l).includes(q));
   const when = t => new Date(t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"});
   const names = (window.TV||{}).leagues || [...new Set(all.map(m => m.l))];
   const html = names.map(l => {
     const list = all.filter(m => m.l === l).slice(0, 30);
     if(q && !list.length) return "";
     const open = q || opened.has(l);
-    return `<details data-l="${esc(l)}" ${open?"open":""}><summary>${esc(l)} (${list.length})</summary>${list.map(m => `<div class="m"><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${when(m.s)}</small></div>`).join("") || '<p class="empty">مفيش مواعيد متاحة من المصدر دلوقتي.</p>'}</details>`;
+    return `<details data-l="${esc(l)}" ${open?"open":""}><summary>${esc(l)} (${list.length})</summary>${list.map(m => `<div class="m"><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${m.live ? `<em class="live">مباشر ${esc(m.live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${when(m.s)}</small></div>`).join("") || '<p class="empty">مفيش مواعيد متاحة من المصدر دلوقتي.</p>'}</details>`;
   }).join("");
   $("matches").innerHTML = html || '<p class="empty">مفيش ماتشات متاحة دلوقتي.</p>';
 }
@@ -314,6 +315,33 @@ function show(){
   $("q").value = ""; kind = "الكل";
   $("q").placeholder = view === "matches" ? "اسم الفريق أو الدوري" : "اسم الفيلم أو المسلسل أو القناة";
   drawChannels(); render(); drawMatches();
+// النتايج المباشرة: بتتسحب من المصدر والصفحة مفتوحة على الماتشات
+const SLUGS = {"الدوري المصري":"egy.1","دوري أبطال أوروبا":"uefa.champions","دوري أبطال أفريقيا":"caf.champions","الدوري الإنجليزي":"eng.1","الدوري الإسباني":"esp.1","الدوري الإيطالي":"ita.1","الدوري الألماني":"ger.1","الدوري الفرنسي":"fra.1","الدوري التركي":"tur.1","الدوري السعودي":"ksa.1","الدوري الأوروبي":"uefa.europa","دوري أبطال آسيا":"afc.champions","الكونفدرالية الأفريقية":"caf.confed","كأس إنجلترا":"eng.fa","كأس ملك إسبانيا":"esp.copa_del_rey","كأس إيطاليا":"ita.coppa_italia","كأس أمم أفريقيا":"caf.nations"};
+let busy = false;
+async function live(){
+  if(busy || view !== "matches" || document.hidden) return;
+  const now = Date.now(), due = ((window.TV||{}).matches||[]).filter(m => SLUGS[m.l] && m.s < now + 3e5 && m.s > now - 144e5);
+  if(!due.length) return;
+  busy = true;
+  await Promise.all([...new Set(due.map(m => SLUGS[m.l] + " " + new Date(m.s).toISOString().slice(0,10).replace(/-/g,"")))].map(async key => {
+    const [slug, date] = key.split(" ");
+    try{
+      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${date}`, {signal: AbortSignal.timeout(10000)});
+      for(const e of (await r.json()).events || []){
+        const t = Object.fromEntries(e.competitions[0].competitors.map(c => [c.homeAway, c]));
+        const m = due.find(m => m.h === t.home.team.displayName && m.a === t.away.team.displayName);
+        if(!m) continue;
+        const st = e.status.type.state;
+        m.score = st === "pre" ? "" : `${t.home.score} - ${t.away.score}`;
+        m.live = st === "in" ? (e.status.displayClock || " ") : "";
+      }
+    }catch(err){ due.filter(m => SLUGS[m.l] === slug).forEach(m => m.live = ""); }
+  }));
+  busy = false;
+  drawMatches();
+}
+live(); setInterval(live, 30000);
+addEventListener("hashchange", live); document.addEventListener("visibilitychange", live);
   document.querySelectorAll(".dock a").forEach(a => a.setAttribute("aria-current", a.hash === "#"+view));
   scrollTo({top:0, behavior:"instant"});
 }

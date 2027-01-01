@@ -1,5 +1,5 @@
-const C = "w2w-v1";
-const SHELL = ["./", "index.html", "channels.js", "logo.png", "manifest.json", "media/icon-192.png", "media/icon-512.png"];
+const C = "w2w-v2";
+const SHELL = ["./", "index.html", "data.js", "channels.js", "logo.png", "manifest.json", "media/icon-192.png", "media/icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

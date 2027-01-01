@@ -207,9 +207,10 @@ dialog header button:hover{background:#ffffff2e;filter:none}
 .chips button{min-height:38px;padding:0 16px;border-radius:999px;font-size:14px;box-shadow:none}
 .ch .nosch{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#ffd9d6;background:#0000004d;border:1px solid #ffffff2e;border-radius:8px;padding:2px 8px}
 /* لوجو القناة على الكارت */
-.ch{position:relative;padding-top:16px}
-.ch .logo-ch{position:absolute;top:9px;inset-inline-start:12px;width:26px;height:26px;object-fit:contain;opacity:.95;filter:drop-shadow(0 0 3px #ffffff59) drop-shadow(0 1px 2px #0009);pointer-events:none}
-.ch b{margin-top:2px}
+.ch{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:13px 14px 14px}
+.ch .logo-ch{width:40px;height:40px;object-fit:contain;margin-bottom:3px;filter:drop-shadow(0 0 4px #ffffff70) drop-shadow(0 1px 3px #000c)}
+.ch b{display:block;font:400 20px 'El Messiri',sans-serif;line-height:1.25}
+.ch small{color:#ffffffc4;line-height:1.35}
 #dlist .empty-sch{color:var(--mute);padding:14px 4px}
 .poster.none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:repeating-linear-gradient(135deg,#1c1c21 0 7px,#17171a 7px 14px);border:1px solid #ffffff14;color:#8d8d97;font:600 20px 'El Messiri',sans-serif;line-height:1;text-align:center;padding:4px}
 .poster.none svg{width:17px;height:17px;opacity:.5;flex:none}

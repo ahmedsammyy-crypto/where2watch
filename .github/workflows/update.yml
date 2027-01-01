@@ -186,9 +186,9 @@ jobs:
                       if mer.startswith('مساء'):
                           hh += 12
                       mins = hh * 60 + mm
-                      # a time that goes backwards means the page crossed midnight
-                      if prev_min is not None and mins < prev_min - 1:
-                          day_off += 1
+                      # صفحة elcinema بتبدأ يومها ~5 العصر بساعة السيرفر، فبنلف الساعة على 24
+                      # بدل ما نزوّد يوم (الزيادة كانت بتأخر الجدول يوم كامل)
+                      mins = (mins + SHIFT_HOURS * 60) % 1440
                       prev_min = mins
 
                       title = ""
@@ -223,7 +223,7 @@ jobs:
               for base, day_off2, mins, title, dur in blocks:
                   disp = (datetime.datetime(base.year, base.month, base.day, tzinfo=EET)
                           + datetime.timedelta(days=day_off2, minutes=mins))
-                  s = disp + datetime.timedelta(hours=SHIFT_HOURS)
+                  s = disp
                   out.append((s, s + datetime.timedelta(minutes=dur), title))
               return out
 

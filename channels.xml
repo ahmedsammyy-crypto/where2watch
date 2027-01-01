@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <channels>
-  <channel site="elcinema.com" site_id="1128" lang="ar" xmltv_id="MBC2.ae@SD">إم بي سي 2</channel>
+  <channel site="sat.tv" site_id="1#38#ام بي سي 2" lang="ar" xmltv_id="MBC2.ae@SD">إم بي سي 2</channel>
   <channel site="elcinema.com" site_id="1127" lang="ar" xmltv_id="MBC1.ae@SD">إم بي سي</channel>
   <channel site="elcinema.com" site_id="1129" lang="ar" xmltv_id="MBC4.ae@SD">إم بي سي 4</channel>
   <channel site="elcinema.com" site_id="1130" lang="ar" xmltv_id="MBCAction.ae@SD">إم بي سي أكشن</channel>

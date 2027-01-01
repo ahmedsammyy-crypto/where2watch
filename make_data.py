@@ -62,7 +62,7 @@ def day_matches(slug, day):
         teams = {c["homeAway"]: c for c in e["competitions"][0]["competitors"]}
         h, a = teams["home"], teams["away"]
         state = e["status"]["type"]["state"]
-        out.append({"l": LEAGUES[slug], "h": h["team"]["displayName"], "a": a["team"]["displayName"],
+        out.append({"id": e.get("id", ""), "l": LEAGUES[slug], "h": h["team"]["displayName"], "a": a["team"]["displayName"],
                     "hl": h["team"].get("logo", ""), "al": a["team"].get("logo", ""),
                     "s": int(dt.datetime.fromisoformat(e["date"].replace("Z", "+00:00")).timestamp() * 1000),
                     "score": "" if state == "pre" else f'{h.get("score", "")} - {a.get("score", "")}'})
@@ -96,7 +96,7 @@ def egypt(today):
     return found, error
 def matches():
     today = dt.datetime.now(dt.timezone.utc).date()
-    jobs = [(slug, today + dt.timedelta(d)) for slug in LEAGUES if slug != "egy.1" for d in range(30)]
+    jobs = [(slug, today + dt.timedelta(d)) for slug in LEAGUES if slug != "egy.1" for d in range(-3, 30)]
     found, errors, count = {}, {}, {slug: 0 for slug in LEAGUES}
     with ThreadPoolExecutor(8) as pool:
         futures = {pool.submit(day_matches, *j): j for j in jobs}
@@ -150,6 +150,30 @@ def tables():
         except Exception as ex:
             print("table:", slug, 0, ex)
     return out
+# الهدافين
+def scorers(slug):
+    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/statistics"
+    with urllib.request.urlopen(url, timeout=20) as r:
+        stats = json.load(r).get("stats", [])
+    for s in stats:
+        if s.get("name") == "goalsLeaders":
+            out = []
+            for x in s.get("leaders", [])[:10]:
+                a = x.get("athlete") or {}
+                out.append([a.get("displayName", ""), (a.get("team") or {}).get("displayName", ""), int(x.get("value") or 0)])
+            return out
+    return []
+def all_scorers():
+    out = {}
+    for slug in TABLES:
+        try:
+            t = scorers(slug)
+            if t:
+                out[LEAGUES[slug]] = t
+            print("scorers:", slug, len(t))
+        except Exception as ex:
+            print("scorers:", slug, 0, ex)
+    return out
 now = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
-open("data.js", "w", encoding="utf-8").write("window.TV=" + json.dumps({"updated": now, "programs": progs, "matches": matches(), "leagues": list(LEAGUES.values()), "tables": tables()}, ensure_ascii=False) + ";")
+open("data.js", "w", encoding="utf-8").write("window.TV=" + json.dumps({"updated": now, "programs": progs, "matches": matches(), "leagues": list(LEAGUES.values()), "tables": tables(), "scorers": all_scorers()}, ensure_ascii=False) + ";")
 print(len(progs), "برنامج")

@@ -157,6 +157,9 @@ summary{font-weight:700;cursor:pointer}
 .tbl td img{width:18px;height:18px;object-fit:contain;flex:0 0 auto}
 .tbl td bdi{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .m{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 10px;align-items:center;text-align:center;padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
+.m[data-m]{cursor:pointer}
+.st{width:100%;border-collapse:collapse;text-align:center}.st td{padding:10px 4px;border-bottom:1px solid #ffffff1a}
+.tbl td small{color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 .m b{color:var(--hot)}.m small{grid-column:1/-1;color:var(--mute)}
 .dock a{padding:10px 9px}
 .team{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.team img{width:44px;height:44px;object-fit:contain}
@@ -202,6 +205,7 @@ body:not([data-view=home]) main{padding-top:8px}
   <div class="list" id="list"></div>
 <p class="credit">البوسترات من <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 </main>
+<dialog id="stats" aria-labelledby="sname"><header><h2 id="sname"></h2><button id="sclose">قفل</button></header><div id="sbody"></div></dialog>
 <dialog id="day" aria-labelledby="dname"><header><h2 id="dname"></h2><button id="close">قفل</button></header><p id="dinfo"></p><ol id="dlist"></ol></dialog>
 <script src="channels.js"></script>
 <script src="data.js"></script>
@@ -215,7 +219,7 @@ const norm = s => s.toLowerCase().replace(/[\u064B-\u0652]/g,"").replace(/[أإ�
 const esc = s => String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const fmt = t => new Date(t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",hour:"numeric",minute:"2-digit"});
 const art = p => p.img ? `<img class="poster" src="${esc(p.img)}" alt="بوستر ${esc(p.t)}" loading="lazy">` : `<div class="poster none">${esc(p.t.trim()[0])}</div>`;
-addEventListener("error", e => { const i = e.target; if(i.matches && i.matches("img.poster")){ const d = document.createElement("div"); d.className = "poster none"; i.replaceWith(d); } }, true);
+addEventListener("error", e => { const i = e.target; if(i.tagName === "IMG" && i.matches("img.poster")){ const d = document.createElement("div"); d.className = "poster none"; i.replaceWith(d); } }, true);
 function card(p, now){
   const c = chans[p.c]; if(!c) return "";
   const live = p.s <= now && now < p.e;
@@ -305,16 +309,44 @@ function drawTable(l){
   const key = "t:" + l;
   return `<details class="tbl" data-l="${esc(key)}" ${opened.has(key)?"open":""}><summary>جدول الترتيب</summary>${t.map(g => `${t.length > 1 ? `<h4><bdi>${esc(g.g)}</bdi></h4>` : ""}<table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>فرق</th><th>نقط</th></tr>${g.rows.map((r,i) => `<tr><td>${i+1}</td><td><span>${logo(r[1])}<bdi>${esc(r[0])}</bdi></span></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td><bdi dir="ltr">${r[6] > 0 ? "+" : ""}${r[6]}</bdi></td><td><b>${r[7]}</b></td></tr>`).join("")}</table>`).join("")}</details>`;
 }
+const SLUGS = {"الدوري المصري":"egy.1","دوري أبطال أوروبا":"uefa.champions","دوري أبطال أفريقيا":"caf.champions","الدوري الإنجليزي":"eng.1","الدوري الإسباني":"esp.1","الدوري الإيطالي":"ita.1","الدوري الألماني":"ger.1","الدوري الفرنسي":"fra.1","الدوري التركي":"tur.1","الدوري السعودي":"ksa.1","الدوري الأوروبي":"uefa.europa","دوري أبطال آسيا":"afc.champions","الكونفدرالية الأفريقية":"caf.confed","كأس إنجلترا":"eng.fa","كأس ملك إسبانيا":"esp.copa_del_rey","كأس إيطاليا":"ita.coppa_italia","كأس أمم أفريقيا":"caf.nations"};
+function drawScorers(l){
+  const t = ((window.TV||{}).scorers||{})[l];
+  if(!t) return "";
+  const key = "g:" + l;
+  return `<details class="tbl" data-l="${esc(key)}" ${opened.has(key)?"open":""}><summary>الهدافين</summary><table><tr><th>#</th><th>اللاعب</th><th style="width:3.6em">أهداف</th></tr>${t.map((r,i) => `<tr><td>${i+1}</td><td><span><bdi>${esc(r[0])}</bdi>${r[1] ? `<small><bdi>${esc(r[1])}</bdi></small>` : ""}</span></td><td><b>${r[2]}</b></td></tr>`).join("")}</table></details>`;
+}
+// إحصائيات الماتش: بتتسحب من المصدر لما تدوس على ماتش بدأ
+const STATS = {possessionPct:"الاستحواذ %", totalShots:"التسديدات", shotsOnTarget:"على المرمى", wonCorners:"الركنيات", foulsCommitted:"الأخطاء", offsides:"التسلل", yellowCards:"إنذارات", redCards:"طرد", saves:"تصديات"};
+async function openStats(id){
+  const m = ((window.TV||{}).matches||[]).find(m => m.id === id);
+  if(!m) return;
+  $("sname").innerHTML = `<bdi>${esc(m.h)}</bdi> ${esc(m.score)} <bdi>${esc(m.a)}</bdi>`;
+  $("sbody").innerHTML = '<p class="empty">بيحمّل…</p>';
+  $("stats").dataset.id = id;
+  if(!$("stats").open) $("stats").showModal();
+  let rows = "";
+  try{
+    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${SLUGS[m.l]}/summary?event=${encodeURIComponent(id)}`, {signal: AbortSignal.timeout(10000)});
+    const t = (await r.json()).boxscore.teams;
+    const side = n => Object.fromEntries((t.find(x => x.team.displayName === n).statistics || []).map(s => [s.name, s.displayValue]));
+    const h = side(m.h), a = side(m.a);
+    rows = Object.keys(STATS).filter(k => k in h && k in a).map(k => `<tr><td><b>${esc(h[k])}</b></td><td>${STATS[k]}</td><td><b>${esc(a[k])}</b></td></tr>`).join("");
+  }catch(err){}
+  if($("stats").dataset.id === id) $("sbody").innerHTML = rows ? `<table class="st">${rows}</table>` : '<p class="empty">مفيش إحصائيات متاحة للماتش دا دلوقتي.</p>';
+}
+$("sclose").onclick = () => $("stats").close();
+$("matches").addEventListener("click", e => { const d = e.target.closest("[data-m]"); if(d) openStats(d.dataset.m); });
 function drawMatches(){
   const q = norm($("q").value), now = Date.now();
-  const all = ((window.TV||{}).matches||[]).filter(m => m.s > now - 864e5 && norm(m.h+" "+m.a+" "+m.l).includes(q));
+  const all = ((window.TV||{}).matches||[]).filter(m => m.s > now - 3*864e5 && norm(m.h+" "+m.a+" "+m.l).includes(q));
   const when = t => new Date(t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"});
   const names = (window.TV||{}).leagues || [...new Set(all.map(m => m.l))];
   const html = names.map(l => {
     const list = all.filter(m => m.l === l).slice(0, 30);
     if(q && !list.length) return "";
     const open = q || opened.has(l);
-    return `<details data-l="${esc(l)}" ${open?"open":""}><summary>${esc(l)} (${list.length})</summary>${q ? "" : drawTable(l)}${list.map(m => `<div class="m"><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${m.live ? `<em class="live">مباشر ${esc(m.live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${when(m.s)}</small></div>`).join("") || '<p class="empty">مفيش مواعيد متاحة من المصدر دلوقتي.</p>'}</details>`;
+    return `<details data-l="${esc(l)}" ${open?"open":""}><summary>${esc(l)} (${list.length})</summary>${q ? "" : drawTable(l) + drawScorers(l)}${list.map(m => `<div class="m" ${m.id && m.score && SLUGS[m.l] ? `data-m="${esc(m.id)}"` : ""}><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${m.live ? `<em class="live">مباشر ${esc(m.live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${when(m.s)}${m.id && m.score && SLUGS[m.l] ? " · دوس للإحصائيات" : ""}</small></div>`).join("") || '<p class="empty">مفيش مواعيد متاحة من المصدر دلوقتي.</p>'}</details>`;
   }).join("");
   $("matches").innerHTML = html || '<p class="empty">مفيش ماتشات متاحة دلوقتي.</p>';
 }
@@ -329,8 +361,11 @@ function show(){
   $("q").value = ""; kind = "الكل";
   $("q").placeholder = view === "matches" ? "اسم الفريق أو الدوري" : "اسم الفيلم أو المسلسل أو القناة";
   drawChannels(); render(); drawMatches();
+  document.querySelectorAll(".dock a").forEach(a => a.setAttribute("aria-current", a.hash === "#"+view));
+  scrollTo({top:0, behavior:"instant"});
+}
+addEventListener("hashchange", show); show();
 // النتايج المباشرة: بتتسحب من المصدر والصفحة مفتوحة على الماتشات
-const SLUGS = {"الدوري المصري":"egy.1","دوري أبطال أوروبا":"uefa.champions","دوري أبطال أفريقيا":"caf.champions","الدوري الإنجليزي":"eng.1","الدوري الإسباني":"esp.1","الدوري الإيطالي":"ita.1","الدوري الألماني":"ger.1","الدوري الفرنسي":"fra.1","الدوري التركي":"tur.1","الدوري السعودي":"ksa.1","الدوري الأوروبي":"uefa.europa","دوري أبطال آسيا":"afc.champions","الكونفدرالية الأفريقية":"caf.confed","كأس إنجلترا":"eng.fa","كأس ملك إسبانيا":"esp.copa_del_rey","كأس إيطاليا":"ita.coppa_italia","كأس أمم أفريقيا":"caf.nations"};
 let busy = false;
 async function live(){
   if(busy || view !== "matches" || document.hidden) return;
@@ -356,10 +391,6 @@ async function live(){
 }
 live(); setInterval(live, 30000);
 addEventListener("hashchange", live); document.addEventListener("visibilitychange", live);
-  document.querySelectorAll(".dock a").forEach(a => a.setAttribute("aria-current", a.hash === "#"+view));
-  scrollTo({top:0, behavior:"instant"});
-}
-addEventListener("hashchange", show); show();
 new IntersectionObserver(([e]) => document.querySelector(".hero").classList.toggle("off", !e.isIntersecting)).observe(document.querySelector(".hero"));
 $("q").onkeydown = e => { if(e.key === "Enter") $("q").blur(); }; render(); setInterval(render, 60000);
 </script>

@@ -170,9 +170,9 @@ summary{font-weight:700;cursor:pointer}
 .dock a{padding:10px 9px}
 .team{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.team img{width:44px;height:44px;object-fit:contain}
 /* views */
-body:not([data-view=home]) .hero,body:not([data-view=matches]) #matches,body:not([data-view=matches]) #mh{display:none}
-body:not([data-view=channels]):not([data-view=sports]) #list,body:not([data-view=channels]):not([data-view=sports]) #lh{display:none}
-body[data-view=matches] :is(#chips,#title,#out,#msg),body[data-view=channels] :is(#title,#out,#msg),body[data-view=sports] #chips{display:none}
+body:not([data-view=home]) .hero,body:not([data-view=matches]):not([data-view=sports]) #matches,body:not([data-view=matches]):not([data-view=sports]) #mh{display:none}
+body:not([data-view=channels]) #list,body:not([data-view=channels]) #lh{display:none}
+body[data-view=matches] :is(#chips,#title,#out,#msg),body[data-view=channels] :is(#title,#out,#msg),body[data-view=sports] :is(#chips,#title,#out,#msg){display:none}
 .dock a[aria-current=true]{background:#e10600}
 .chips{flex-wrap:wrap;justify-content:center;overflow:visible}
 .chips{gap:8px}
@@ -234,6 +234,27 @@ dialog header button:hover{background:#ffffff2e;filter:none}
 .poster.vs i{font:700 8px/1 'El Messiri',sans-serif;color:#8d8d97;font-style:normal;letter-spacing:.6px}
 #dlist .poster.none{font-size:12px;gap:2px}#dlist .poster.none svg{width:10px;height:10px}
 #dlist .poster.vs img{width:17px;height:17px}#dlist .poster.vs i{font-size:6px}
+
+/* شيت تفاصيل الماتش */
+#stats{max-width:min(680px,94vw)}
+#stats .sc{opacity:.55;font-weight:400;margin:0 .5em}
+.mm{display:flex;gap:.75em;justify-content:space-between;flex-wrap:wrap;font-size:12.5px;opacity:.6;margin:0 0 .9em}
+.ms{margin:0 0 1.1em}
+.ms h3{font-size:12px;letter-spacing:.12em;opacity:.55;margin:0 0 .45em;font-weight:600}
+ul.ev{list-style:none;margin:0;padding:0;display:grid;gap:.3em;font-size:13.5px}
+ul.ev li{display:flex;gap:.5em;align-items:baseline;padding:.28em .55em;border-radius:8px;background:rgba(255,255,255,.04)}
+ul.ev li b{min-width:2.4em;opacity:.75;font-variant-numeric:tabular-nums}
+ul.ev li span{opacity:.6;font-size:12px}
+ul.ev li.gl{border-inline-start:3px solid #e10600}
+ul.ev li.yc{border-inline-start:3px solid #e8c547}
+ul.ev li.rc{border-inline-start:3px solid #d33}
+.xi{display:grid;grid-template-columns:1fr 1fr;gap:.9em}
+.xi h4{margin:0 0 .35em;font-size:12.5px;opacity:.7}
+.xi ul{list-style:none;margin:0;padding:0;display:grid;gap:.2em;font-size:12.5px}
+.xi ul li b{display:inline-block;min-width:1.8em;opacity:.5;font-variant-numeric:tabular-nums}
+table.st.info td:first-child{opacity:.6;width:6em}
+.msec{margin:1.4em 0 .5em;font-size:13px;letter-spacing:.06em;opacity:.6}
+.msec:first-child{margin-top:.2em}
 </style>
 </head>
 <body>
@@ -383,7 +404,7 @@ fetch("media/logos/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   for(const k in d){ if(d[k] && d[k].file) LOGOS[k] = d[k].file; }
   drawChannels();
 }).catch(()=>{});
-function inView(id){ const sport = (chans[id]||{}).kind === "رياضة"; return view === "sports" ? sport : !sport; }
+function inView(id){ if(view === "sports") return false; return (chans[id]||{}).kind !== "رياضة"; }
 function inKind(id){ const c = chans[id]||{}; return view === "sports" || kind === "الكل" || c.kind === kind || KINDS[kind].includes(c.site); }
 function drawChannels(){
   $("chips").innerHTML = Object.keys(KINDS).map(k => `<button aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join("");
@@ -446,42 +467,97 @@ function drawScorers(l){
   const av = n => PLAYERS[n] ? `<img src="${esc(PLAYERS[n])}" alt="" loading="lazy">` : `<i>${esc((n.trim()[0]||"؟"))}</i>`;
   return `<details class="tbl" data-l="${esc(key)}" ${opened.has(key)?"open":""}><summary>الهدافين</summary><table><tr><th>#</th><th>اللاعب</th><th style="width:3.6em">أهداف</th></tr>${t.map((r,i) => `<tr><td>${i+1}</td><td><span class="plrow">${av(r[0])}<span class="plmeta"><bdi>${esc(r[0])}</bdi>${r[1] ? `<small><bdi>${esc(r[1])}</bdi></small>` : ""}</span></span></td><td><b>${r[2]}</b></td></tr>`).join("")}</table></details>`;
 }
-// إحصائيات الماتش: بتتسحب من المصدر لما تدوس على ماتش بدأ
+// شيت تفاصيل الماتش: ESPN وقت الفتح (CORS مفتوح) — مفيش سكربت ولا تخزين
 const STATS = {possessionPct:"الاستحواذ %", totalShots:"التسديدات", shotsOnTarget:"على المرمى", wonCorners:"الركنيات", foulsCommitted:"الأخطاء", offsides:"التسلل", yellowCards:"إنذارات", redCards:"طرد", saves:"تصديات"};
-async function openStats(id){
-  const m = ((window.TV||{}).matches||[]).find(m => m.id === id);
+const WHEN = t => new Date(t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"});
+function sec(title, inner){ return inner ? `<section class="ms"><h3>${title}</h3>${inner}</section>` : ""; }
+function evRow(e){
+  const who = (e.participants||[]).map(p => (p.athlete||{}).displayName).filter(Boolean).join(" · ");
+  const min = (e.clock||{}).displayValue || "";
+  const t = (e.type||{}).text || "";
+  const cls = /Red/i.test(t) ? "rc" : /Yellow/i.test(t) ? "yc" : /Goal|Scored/i.test(t) ? "gl" : "ot";
+  return `<li class="${cls}"><b>${esc(min)}</b> ${esc(who)}${who ? " — " : ""}<span>${esc(t)}</span></li>`;
+}
+async function openMatch(id){
+  const m = ((window.TV||{}).matches||[]).find(x => x.id === id);
   if(!m) return;
-  $("sname").innerHTML = `<bdi>${esc(m.h)}</bdi> ${esc(m.score)} <bdi>${esc(m.a)}</bdi>`;
+  const started = m.s <= Date.now();
+  $("sname").innerHTML = `<bdi>${esc(m.h)}</bdi> <span class="sc">${m.score ? esc(m.score) : "×"}</span> <bdi>${esc(m.a)}</bdi>`;
   $("sbody").innerHTML = '<p class="empty">بيحمّل…</p>';
   $("stats").dataset.id = id;
   if(!$("stats").open) $("stats").showModal();
-  let rows = "";
+  const meta = `<div class="mm"><span>${esc(m.l)}</span><span>${esc(WHEN(m.s))}</span></div>`;
+  if(!started || !SLUGS[m.l]){
+    $("sbody").innerHTML = meta + `<p class="empty">${started ? "تفاصيل الماتش دا مش متاحة من المصدر." : "الماتش لسه ما بدأش."}</p>`;
+    return;
+  }
+  let html = meta;
   try{
-    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${SLUGS[m.l]}/summary?event=${encodeURIComponent(id)}`, {signal: AbortSignal.timeout(10000)});
-    const t = (await r.json()).boxscore.teams;
-    const side = n => Object.fromEntries((t.find(x => x.team.displayName === n).statistics || []).map(s => [s.name, s.displayValue]));
-    const h = side(m.h), a = side(m.a);
-    rows = Object.keys(STATS).filter(k => k in h && k in a).map(k => `<tr><td><b>${esc(h[k])}</b></td><td>${STATS[k]}</td><td><b>${esc(a[k])}</b></td></tr>`).join("");
-  }catch(err){}
-  if($("stats").dataset.id === id) $("sbody").innerHTML = rows ? `<table class="st">${rows}</table>` : '<p class="empty">مفيش إحصائيات متاحة للماتش دا دلوقتي.</p>';
-}
-$("sclose").onclick = () => $("stats").close();
-$("matches").addEventListener("click", e => { const d = e.target.closest("[data-m]"); if(d) openStats(d.dataset.m); });
-function drawMatches(){
-  const q = norm($("q").value), now = Date.now();
-  const all = ((window.TV||{}).matches||[]).filter(m => m.s > now - 3*864e5 && norm(m.h+" "+m.a+" "+m.l).includes(q));
-  const when = t => new Date(t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"});
-  const names = (window.TV||{}).leagues || [...new Set(all.map(m => m.l))];
-  const html = names.map(l => {
-    const list = all.filter(m => m.l === l).slice(0, 30);
-    if(q && !list.length) return "";
-    const open = q || opened.has(l);
-    return `<details data-l="${esc(l)}" ${open?"open":""}><summary>${esc(l)} (${list.length})</summary>${q ? "" : drawTable(l) + drawScorers(l)}${list.map(m => `<div class="m" ${m.id && m.score && SLUGS[m.l] ? `data-m="${esc(m.id)}"` : ""}><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${m.live ? `<em class="live">مباشر ${esc(m.live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${when(m.s)}${m.id && m.score && SLUGS[m.l] ? " · دوس للإحصائيات" : ""}</small></div>`).join("") || '<p class="empty">مفيش مواعيد متاحة من المصدر دلوقتي.</p>'}</details>`;
-  }).join("");
-  $("matches").innerHTML = html || '<p class="empty">مفيش ماتشات متاحة دلوقتي.</p>';
+    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${SLUGS[m.l]}/summary?event=${encodeURIComponent(id)}`, {signal: AbortSignal.timeout(12000)});
+    const d = await r.json();
+    const ev = (d.keyEvents||[]).filter(e => /Goal|Scored|Card|Substitution/i.test((e.type||{}).text||""));
+    const goals = ev.filter(e => /Goal|Scored/i.test((e.type||{}).text||""));
+    const cards = ev.filter(e => /Card/i.test((e.type||{}).text||""));
+    const subs  = ev.filter(e => /Substitution/i.test((e.type||{}).text||""));
+    html += sec("الأهداف", goals.length ? `<ul class="ev">${goals.map(evRow).join("")}</ul>` : "");
+    html += sec("الكروت", cards.length ? `<ul class="ev">${cards.map(evRow).join("")}</ul>` : "");
+    const bs = (d.boxscore||{}).teams || [];
+    if(bs.length === 2){
+      const side = t => Object.fromEntries((t.statistics||[]).map(x => [x.name, x.displayValue]));
+      const A = side(bs[0]), B = side(bs[1]);
+      const rows = Object.keys(STATS).filter(k => k in A && k in B).map(k => `<tr><td><b>${esc(A[k])}</b></td><td>${STATS[k]}</td><td><b>${esc(B[k])}</b></td></tr>`).join("");
+      if(rows) html += sec("الإحصائيات", `<table class="st"><tr><th>${esc(bs[0].team.displayName)}</th><th></th><th>${esc(bs[1].team.displayName)}</th></tr>${rows}</table>`);
+    }
+    const rs = (d.rosters||[]).filter(t => (t.roster||[]).some(p => p.starter));
+    if(rs.length === 2){
+      const xi = t => (t.roster||[]).filter(p => p.starter).map(p => {
+        const n = (p.athlete||{}).displayName || "";
+        const num = p.jersey || "";
+        return `<li><b>${esc(num)}</b> ${esc(n)}</li>`;
+      }).join("");
+      html += sec("التشكيل", `<div class="xi"><div><h4>${esc(rs[0].team.displayName)}</h4><ul>${xi(rs[0])}</ul></div><div><h4>${esc(rs[1].team.displayName)}</h4><ul>${xi(rs[1])}</ul></div></div>`);
+    }
+    html += sec("التبديلات", subs.length ? `<ul class="ev">${subs.slice(0,12).map(evRow).join("")}</ul>` : "");
+    const gi = d.gameInfo || {};
+    const info = [];
+    const ven = (gi.venue||{}).fullName; if(ven) info.push(["الملعب", ven]);
+    const off = (gi.officials||[]).map(o => o.displayName).filter(Boolean); if(off.length) info.push(["الحكم", off.join(" · ")]);
+    info.push(["البطولة", m.l]);
+    html += sec("معلومات", `<table class="st info">${info.map(([k,v]) => `<tr><td>${esc(k)}</td><td><bdi>${esc(v)}</bdi></td></tr>`).join("")}</table>`);
+    if(html === meta) html += '<p class="empty">المصدر مابعتش تفاصيل للماتش دا.</p>';
+  }catch(err){
+    html += '<p class="empty">تعذر تحميل التفاصيل من المصدر. جرّب تفتح الماتش تاني بعد شوية.</p>';
+  }
+  if($("stats").dataset.id === id) $("sbody").innerHTML = html;
 }
 const opened = new Set();
-$("matches").addEventListener("toggle", e => { const d = e.target; d.open ? opened.add(d.dataset.l) : opened.delete(d.dataset.l); }, true);
+$("matches").addEventListener("toggle", e => { const d = e.target; if(!d.dataset || !d.dataset.l) return; d.open ? opened.add(d.dataset.l) : opened.delete(d.dataset.l); }, true);
+$("sclose").onclick = () => $("stats").close();
+$("matches").addEventListener("click", e => { const d = e.target.closest("[data-m]"); if(d) openMatch(d.dataset.m); });
+function matchRow(m){
+  const can = m.id && SLUGS[m.l];
+  return `<div class="m" ${can ? `data-m="${esc(m.id)}"` : ""}><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${m.live ? `<em class="live">مباشر ${esc(m.live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${esc(WHEN(m.s))}${can ? " · دوس للتفاصيل" : ""}</small></div>`;
+}
+function groupByLeague(list, q){
+  const names = (window.TV||{}).leagues || [...new Set(list.map(m => m.l))];
+  return names.map(l => {
+    const sub = list.filter(m => m.l === l).slice(0, 40);
+    if(!sub.length) return "";
+    const open = q || opened.has(l);
+    return `<details data-l="${esc(l)}" ${open?"open":""}><summary>${esc(l)} (${sub.length})</summary>${q ? "" : drawTable(l) + drawScorers(l)}${sub.map(matchRow).join("")}</details>`;
+  }).join("");
+}
+function drawMatches(){
+  const q = norm($("q").value), now = Date.now(), today = day(now);
+  const all = ((window.TV||{}).matches||[]).filter(m => norm(m.h+" "+m.a+" "+m.l).includes(q));
+  const isToday = m => day(m.s) === today;
+  const todayM = all.filter(m => isToday(m)).sort((a,b) => a.s - b.s);
+  const next   = all.filter(m => m.s > now && !isToday(m)).sort((a,b) => a.s - b.s).slice(0, 60);
+  const done   = all.filter(m => m.s < now && !isToday(m)).sort((a,b) => b.s - a.s).slice(0, 60);
+  const part = (title, list) => list.length ? `<h3 class="msec">${title} (${list.length})</h3>${groupByLeague(list, q)}` : "";
+  const html = part("ماتشات النهارده", todayM) + part("الجاي", next) + part("النتايج", done);
+  $("matches").innerHTML = html || '<p class="empty">مفيش ماتشات متاحة دلوقتي.</p>';
+}
 drawMatches(); $("q").addEventListener("input", drawMatches); setInterval(drawMatches, 60000);
 // كاس مصر: بيانات من في الجول (media/eg-cup.json)
 fetch("media/eg-cup.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{

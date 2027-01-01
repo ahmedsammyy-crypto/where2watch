@@ -359,6 +359,7 @@ let LOGOS = {};
 let PLAYERS = {};
 fetch("media/pl/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   for(const k in d){ if(d[k] && d[k].file) PLAYERS[k] = d[k].file; }
+  if(typeof drawMatches === "function") drawMatches();
 }).catch(()=>{});
 fetch("media/logos/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   for(const k in d){ if(d[k] && d[k].file) LOGOS[k] = d[k].file; }

@@ -538,12 +538,12 @@ function matchRow(m){
   const can = m.id && SLUGS[m.l];
   return `<div class="m" ${can ? `data-m="${esc(m.id)}"` : ""}><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${m.live ? `<em class="live">مباشر ${esc(m.live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${esc(WHEN(m.s))}${can ? " · دوس للتفاصيل" : ""}</small></div>`;
 }
-function groupByLeague(list, q){
+function groupByLeague(list, q, force){
   const names = (window.TV||{}).leagues || [...new Set(list.map(m => m.l))];
   return names.map(l => {
     const sub = list.filter(m => m.l === l).slice(0, 40);
     if(!sub.length) return "";
-    const open = q || opened.has(l);
+    const open = force || q || opened.has(l);
     return `<details data-l="${esc(l)}" ${open?"open":""}><summary>${esc(l)} (${sub.length})</summary>${q ? "" : drawTable(l) + drawScorers(l)}${sub.map(matchRow).join("")}</details>`;
   }).join("");
 }
@@ -554,8 +554,8 @@ function drawMatches(){
   const todayM = all.filter(m => isToday(m)).sort((a,b) => a.s - b.s);
   const next   = all.filter(m => m.s > now && !isToday(m)).sort((a,b) => a.s - b.s).slice(0, 60);
   const done   = all.filter(m => m.s < now && !isToday(m)).sort((a,b) => b.s - a.s).slice(0, 60);
-  const part = (title, list) => list.length ? `<h3 class="msec">${title} (${list.length})</h3>${groupByLeague(list, q)}` : "";
-  const html = part("ماتشات النهارده", todayM) + part("الجاي", next) + part("النتايج", done);
+  const part = (title, list, force) => list.length ? `<h3 class="msec">${title} (${list.length})</h3>${groupByLeague(list, q, force)}` : "";
+  const html = part("ماتشات النهارده", todayM, true) + part("الجاي", next) + part("النتايج", done);
   $("matches").innerHTML = html || '<p class="empty">مفيش ماتشات متاحة دلوقتي.</p>';
 }
 drawMatches(); $("q").addEventListener("input", drawMatches); setInterval(drawMatches, 60000);

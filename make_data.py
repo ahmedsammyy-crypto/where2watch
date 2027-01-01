@@ -1,5 +1,5 @@
 # بيحوّل guide.xml (جدول القنوات) لملف data.js اللي الموقع بيقراه
-import json, os, sys, re, datetime as dt
+import json, os, sys, re, time, datetime as dt
 import urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import xml.etree.ElementTree as ET
@@ -67,9 +67,36 @@ def day_matches(slug, day):
                     "s": int(dt.datetime.fromisoformat(e["date"].replace("Z", "+00:00")).timestamp() * 1000),
                     "score": "" if state == "pre" else f'{h.get("score", "")} - {a.get("score", "")}'})
     return out
+# الدوري المصري مش متاح في ESPN، فبنجيبه من TheSportsDB (المفتاح المجاني: لحد 3 ماتشات لليوم، و30 طلب في الدقيقة)
+def egypt_day(day):
+    url = f"https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d={day:%Y-%m-%d}&l=4829"
+    with urllib.request.urlopen(url, timeout=20) as r:
+        events = json.load(r).get("events") or []
+    out = []
+    for e in events:
+        if str(e.get("idLeague")) != "4829":
+            continue
+        when = e.get("strTimestamp") or f'{e["dateEvent"]}T{e.get("strTime") or "00:00:00"}'
+        t = dt.datetime.fromisoformat(when.replace("Z", "+00:00"))
+        if not t.tzinfo:
+            t = t.replace(tzinfo=dt.timezone.utc)
+        hs, as_ = e.get("intHomeScore"), e.get("intAwayScore")
+        out.append({"l": LEAGUES["egy.1"], "h": e["strHomeTeam"], "a": e["strAwayTeam"],
+                    "hl": e.get("strHomeTeamBadge") or "", "al": e.get("strAwayTeamBadge") or "",
+                    "s": int(t.timestamp() * 1000), "score": "" if hs is None or as_ is None else f"{hs} - {as_}"})
+    return out
+def egypt(today):
+    found, error = [], ""
+    for d in range(30):
+        try:
+            found += egypt_day(today + dt.timedelta(d))
+        except Exception as ex:
+            error = str(ex)
+        time.sleep(2.1)
+    return found, error
 def matches():
     today = dt.datetime.now(dt.timezone.utc).date()
-    jobs = [(slug, today + dt.timedelta(d)) for slug in LEAGUES for d in range(30)]
+    jobs = [(slug, today + dt.timedelta(d)) for slug in LEAGUES if slug != "egy.1" for d in range(30)]
     found, errors, count = {}, {}, {slug: 0 for slug in LEAGUES}
     with ThreadPoolExecutor(8) as pool:
         futures = {pool.submit(day_matches, *j): j for j in jobs}
@@ -82,6 +109,12 @@ def matches():
                         count[slug] += 1
             except Exception as ex:
                 errors[slug] = str(ex)
+    extra, error = egypt(today)
+    for x in extra:
+        found[(x["l"], x["h"], x["a"], x["s"])] = x
+    count["egy.1"] = len(extra)
+    if error:
+        errors["egy.1"] = error
     for slug in LEAGUES:
         print("matches:", slug, count[slug], errors.get(slug, ""))
     print(len(found), "ماتش")

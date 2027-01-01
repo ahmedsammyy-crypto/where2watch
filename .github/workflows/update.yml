@@ -166,11 +166,14 @@ jobs:
               else:
                   sections.append(("", grid))
 
-              blocks, anchor, day_off, prev_min = [], None, 0, None
+              blocks, anchor, prev_min = [], None, None
               for label, body in sections:
                   m = DATE_RE.search(label)
-                  if m and anchor is None:
-                      anchor = resolve_year(int(m.group(2)), MONTHS[m.group(3)], today)
+                  base = resolve_year(int(m.group(2)), MONTHS[m.group(3)], today) if m else anchor
+                  if base is None:
+                      continue
+                  anchor = base
+                  day_off, prev_min = 0, None
                   for block in BLOCK_SPLIT.split(body):
                       if 'boxed-category-' not in block[:40]:
                           continue
@@ -200,24 +203,25 @@ jobs:
                           title = txt
                           break
                       dm = DUR_RE.search(block)
-                      blocks.append([day_off, mins, title or "بدون عنوان",
+                      blocks.append([base, day_off, mins, title or "بدون عنوان",
                                      int(dm.group(1)) if dm else None])
 
               if anchor is None or not blocks:
                   return []
 
               for i, p in enumerate(blocks):                   # fill missing durations
-                  if p[3]:
+                  if p[4]:
                       continue
                   if i + 1 < len(blocks):
-                      gap = (blocks[i + 1][0] - p[0]) * 1440 + blocks[i + 1][1] - p[1]
-                      p[3] = gap if 0 < gap <= 300 else 30
+                      nx = blocks[i + 1]
+                      gap = ((nx[0] - p[0]).days + nx[1] - p[1]) * 1440 + nx[2] - p[2]
+                      p[4] = gap if 0 < gap <= 300 else 30
                   else:
-                      p[3] = 30
+                      p[4] = 30
 
               out = []
-              for day_off2, mins, title, dur in blocks:
-                  disp = (datetime.datetime(anchor.year, anchor.month, anchor.day, tzinfo=EET)
+              for base, day_off2, mins, title, dur in blocks:
+                  disp = (datetime.datetime(base.year, base.month, base.day, tzinfo=EET)
                           + datetime.timedelta(days=day_off2, minutes=mins))
                   s = disp + datetime.timedelta(hours=SHIFT_HOURS)
                   out.append((s, s + datetime.timedelta(minutes=dur), title))

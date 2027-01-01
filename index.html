@@ -192,6 +192,10 @@ body:not([data-view=home]) main{padding-top:8px}
 .live{display:block;font-style:normal;font-size:12px;color:#fff;background:#e10600;border-radius:99px;padding:0 8px;margin-top:4px}
 /* v3: زرار تثبيت التطبيق */
 #install{position:fixed;bottom:74px;left:50%;translate:-50% 0;z-index:6;min-height:40px;padding:0 20px;border-radius:999px;font-size:14px;background:linear-gradient(135deg,#ff2a1f,#b80500);box-shadow:0 6px 20px #000a,0 0 0 1px #ffffff2e}
+#refresh{position:fixed;top:10px;inset-inline-start:10px;z-index:7;min-height:34px;padding:0 14px;font-size:13px;border-radius:999px;background:#000000a6;border:1px solid #ffffff33;box-shadow:0 4px 14px #0008;backdrop-filter:blur(8px)}
+#refresh[hidden]{display:none}
+#refresh.spin svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 #install[hidden]{display:none}
 /* v2: أزرار أوضح + بديل بوستر مصمم + شعارات الماتشات */
 button,.c a[data-id]{font:700 15px/1 'El Messiri',system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#ff2a1f,#b80500);box-shadow:0 2px 0 #630200,0 8px 20px #e1060033;transition:transform .12s,box-shadow .12s,filter .12s}
@@ -225,6 +229,7 @@ dialog header button:hover{background:#ffffff2e;filter:none}
 <body>
 <nav class="dock"><a href="#home">الرئيسية</a><a href="#matches">الماتشات</a><a href="#sports">الرياضة</a><a href="#channels">القنوات</a></nav>
 <button id="install" hidden>ثبّت التطبيق</button>
+<button id="refresh" hidden aria-label="تحديث"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 10-2.3 6"/><path d="M20 5v6h-6"/></svg> تحديث</button>
 <header class="hero" id="top">
   <div class="orbit" id="orbit" aria-hidden="true"></div>
   <h1><img class="logo" src="logo.png" alt="Where 2 Watch"></h1>
@@ -499,6 +504,15 @@ $("install").onclick = async () => {
   alert("من كروم على الأندرويد: زرار القائمة (⋮) ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\nمن سفاري على الآيفون: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».");
 };
 if(standalone()) $("install").hidden = true;
+// زرار تحديث جوه التطبيق بس (APK أو PWA مثبت): يمسح الكاش ويجيب آخر نسخة
+const inApp = standalone() || /;\s*wv\)/.test(navigator.userAgent) || /WhereWatch/i.test(navigator.userAgent);
+if(inApp) $("refresh").hidden = false;
+$("refresh").onclick = async () => {
+  const b = $("refresh"); b.classList.add("spin"); b.disabled = true;
+  try{ const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }catch(_){}
+  try{ if(navigator.serviceWorker){ const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update())); } }catch(_){}
+  location.reload();
+};
 </script>
 </body>
 </html>

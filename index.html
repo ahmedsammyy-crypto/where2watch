@@ -487,6 +487,28 @@ async function openMatch(id){
   $("stats").dataset.id = id;
   if(!$("stats").open) $("stats").showModal();
   const meta = `<div class="mm"><span>${esc(m.l)}</span><span>${esc(WHEN(m.s))}</span></div>`;
+  if(String(id).startsWith("tsdb:")){
+    try{
+      const r = await fetch(`https://www.thesportsdb.com/api/v1/json/123/lookupevent.php?id=${encodeURIComponent(id.slice(5))}`, {signal: AbortSignal.timeout(12000)});
+      const e = ((await r.json()).events || [])[0];
+      if(!e) throw new Error("no event");
+      const hs = e.intHomeScore, as = e.intAwayScore, fin = hs != null && as != null;
+      $("sname").innerHTML = `<bdi>${esc(e.strHomeTeam || m.h)}</bdi> <span class="sc">${fin ? esc(hs + " - " + as) : "×"}</span> <bdi>${esc(e.strAwayTeam || m.a)}</bdi>`;
+      let out = meta;
+      if(!fin) out += '<p class="empty">الماتش لسه ما بدأش.</p>';
+      else{
+        const info = [["البطولة", m.l]];
+        if(e.strVenue) info.push(["الملعب", e.strVenue]);
+        if(e.strReferee) info.push(["الحكم", e.strReferee]);
+        out += sec("معلومات", `<table class="st info">${info.map(([k,v]) => `<tr><td>${esc(k)}</td><td><bdi>${esc(v)}</bdi></td></tr>`).join("")}</table>`);
+        out += '<p class="empty">المصدر بيدي النتيجة بس للماتشات دي — مفيش أهداف ولا تشكيل متاح.</p>';
+      }
+      $("sbody").innerHTML = out;
+    }catch(err){
+      $("sbody").innerHTML = meta + '<p class="empty">تعذر تحميل التفاصيل من المصدر. جرّب تفتح الماتش تاني بعد شوية.</p>';
+    }
+    return;
+  }
   if(!started || !SLUGS[m.l]){
     $("sbody").innerHTML = meta + `<p class="empty">${started ? "تفاصيل الماتش دا مش متاحة من المصدر." : "الماتش لسه ما بدأش."}</p>`;
     return;

@@ -132,7 +132,7 @@ def egypt_day(day):
         if not t.tzinfo:
             t = t.replace(tzinfo=dt.timezone.utc)
         hs, as_ = e.get("intHomeScore"), e.get("intAwayScore")
-        out.append({"l": LEAGUES["egy.1"], "h": e["strHomeTeam"], "a": e["strAwayTeam"],
+        out.append({"id": ("tsdb:" + str(e.get("idEvent"))) if e.get("idEvent") else "", "l": LEAGUES["egy.1"], "h": e["strHomeTeam"], "a": e["strAwayTeam"],
                     "hl": e.get("strHomeTeamBadge") or "", "al": e.get("strAwayTeamBadge") or "",
                     "s": int(t.timestamp() * 1000), "score": "" if hs is None or as_ is None else f"{hs} - {as_}"})
     return out

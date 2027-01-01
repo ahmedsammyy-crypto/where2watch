@@ -1,6 +1,7 @@
 # بيحوّل guide.xml (جدول القنوات) لملف data.js اللي الموقع بيقراه
 import json, os, sys, re, datetime as dt
 import urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import xml.etree.ElementTree as ET
 src = sys.argv[1] if len(sys.argv) > 1 else "guide.xml"
 chans = json.load(open("channels.json", encoding="utf-8"))
@@ -52,27 +53,39 @@ LEAGUES = {"egy.1": "الدوري المصري", "uefa.champions": "دوري أ�
            "fra.1": "الدوري الفرنسي", "tur.1": "الدوري التركي", "ksa.1": "الدوري السعودي", "uefa.europa": "الدوري الأوروبي",
            "afc.champions": "دوري أبطال آسيا", "caf.confed": "الكونفدرالية الأفريقية", "eng.fa": "كأس إنجلترا",
            "esp.copa_del_rey": "كأس ملك إسبانيا", "ita.coppa_italia": "كأس إيطاليا", "caf.nations": "كأس أمم أفريقيا"}
-def matches():
+def day_matches(slug, day):
+    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={day:%Y%m%d}"
+    with urllib.request.urlopen(url, timeout=20) as r:
+        events = json.load(r).get("events", [])
     out = []
+    for e in events:
+        teams = {c["homeAway"]: c for c in e["competitions"][0]["competitors"]}
+        h, a = teams["home"], teams["away"]
+        state = e["status"]["type"]["state"]
+        out.append({"l": LEAGUES[slug], "h": h["team"]["displayName"], "a": a["team"]["displayName"],
+                    "hl": h["team"].get("logo", ""), "al": a["team"].get("logo", ""),
+                    "s": int(dt.datetime.fromisoformat(e["date"].replace("Z", "+00:00")).timestamp() * 1000),
+                    "score": "" if state == "pre" else f'{h.get("score", "")} - {a.get("score", "")}'})
+    return out
+def matches():
     today = dt.datetime.now(dt.timezone.utc).date()
-    for slug, league in LEAGUES.items():
-        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?limit=300&dates={today:%Y%m%d}-{today + dt.timedelta(45):%Y%m%d}"
-        before = len(out)
-        try:
-                with urllib.request.urlopen(url, timeout=30) as r:
-                    events = json.load(r).get("events", [])
-                for e in events:
-                    teams = {c["homeAway"]: c for c in e["competitions"][0]["competitors"]}
-                    h, a = teams["home"], teams["away"]
-                    state = e["status"]["type"]["state"]
-                    out.append({"l": league, "h": h["team"]["displayName"], "a": a["team"]["displayName"], "hl": h["team"].get("logo", ""), "al": a["team"].get("logo", ""),
-                                "s": int(dt.datetime.fromisoformat(e["date"].replace("Z", "+00:00")).timestamp() * 1000),
-                                "score": "" if state == "pre" else f'{h.get("score", "")} - {a.get("score", "")}'})
-        except Exception as ex:
-                print("matches error:", slug, ex)
-        print("matches:", slug, len(out) - before)
-    print(len(out), "ماتش")
-    return sorted(out, key=lambda x: x["s"])
+    jobs = [(slug, today + dt.timedelta(d)) for slug in LEAGUES for d in range(30)]
+    found, errors, count = {}, {}, {slug: 0 for slug in LEAGUES}
+    with ThreadPoolExecutor(8) as pool:
+        futures = {pool.submit(day_matches, *j): j for j in jobs}
+        for f in as_completed(futures):
+            slug = futures[f][0]
+            try:
+                for x in f.result():
+                    if (x["l"], x["h"], x["a"], x["s"]) not in found:
+                        found[(x["l"], x["h"], x["a"], x["s"])] = x
+                        count[slug] += 1
+            except Exception as ex:
+                errors[slug] = str(ex)
+    for slug in LEAGUES:
+        print("matches:", slug, count[slug], errors.get(slug, ""))
+    print(len(found), "ماتش")
+    return sorted(found.values(), key=lambda x: x["s"])
 now = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
 open("data.js", "w", encoding="utf-8").write("window.TV=" + json.dumps({"updated": now, "programs": progs, "matches": matches(), "leagues": list(LEAGUES.values())}, ensure_ascii=False) + ";")
 print(len(progs), "برنامج")

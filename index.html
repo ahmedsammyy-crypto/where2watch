@@ -145,10 +145,17 @@ main{padding-bottom:110px}
 .rv.in{opacity:1;translate:0 0}
 @media(prefers-reduced-motion:reduce){.logo,.float .tile{animation:none}}
 main{min-height:100vh}
+#matches{scroll-margin-top:90px}
+details{margin-bottom:10px;border-radius:20px;background:#ffffff10;border:1px solid #ffffff26;padding:12px 14px}
+summary{font-weight:700;cursor:pointer}
+.m{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 10px;align-items:center;text-align:center;padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
+.m b{color:var(--hot)}.m small{grid-column:1/-1;color:var(--mute)}
+.dock a{padding:10px 9px}
+.team{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.team img{width:44px;height:44px;object-fit:contain}
 </style>
 </head>
 <body>
-<nav class="dock"><a href="#top">الرئيسية</a><a href="#chips">شغال دلوقتي</a><a href="#list">القنوات</a></nav>
+<nav class="dock"><a href="#top">الرئيسية</a><a href="#chips">شغال دلوقتي</a><a href="#list">القنوات</a><a href="#matches">الماتشات</a></nav>
 <header class="hero" id="top">
   <div class="orbit" id="orbit" aria-hidden="true"></div>
   <h1><img class="logo" src="logo.png" alt="Where 2 Watch"></h1>
@@ -160,6 +167,8 @@ main{min-height:100vh}
   <h2 id="title"></h2>
   <div class="grid" id="out"></div>
   <div class="empty" id="msg"></div>
+  <h2>مواعيد الماتشات</h2>
+  <div id="matches"></div>
   <h2>القنوات والترددات</h2>
   <div class="list" id="list"></div>
 <p class="credit">البوسترات من <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
@@ -177,6 +186,7 @@ const norm = s => s.toLowerCase().replace(/[\u064B-\u0652]/g,"").replace(/[أإ�
 const esc = s => String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const fmt = t => new Date(t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",hour:"numeric",minute:"2-digit"});
 const art = p => p.img ? `<img class="poster" src="${esc(p.img)}" alt="بوستر ${esc(p.t)}" loading="lazy">` : `<div class="poster none">${esc(p.t.trim()[0])}</div>`;
+addEventListener("error", e => { const i = e.target; if(i.matches && i.matches("img.poster")){ const d = document.createElement("div"); d.className = "poster none"; i.replaceWith(d); } }, true);
 function card(p, now){
   const c = chans[p.c]; if(!c) return "";
   const live = p.s <= now && now < p.e;
@@ -237,7 +247,8 @@ if(!calm){
 }
 const KINDS = {"الكل":null,"أفلام":["1128","1130","1132","1259","1289","1148","1217","1323"],"مسلسلات":["1194","1399","1147","1292","1134","1199","1223","1227","1156"]};
 let kind = "الكل";
-function inKind(id){ return !KINDS[kind] || KINDS[kind].includes((chans[id]||{}).site); }
+KINDS["رياضة"] = []; KINDS["كرتون"] = [];
+function inKind(id){ const c = chans[id]||{}; return kind === "الكل" || c.kind === kind || KINDS[kind].includes(c.site); }
 function drawChannels(){
   $("chips").innerHTML = Object.keys(KINDS).map(k => `<button aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join("");
   $("list").innerHTML = (window.CHANNELS||[]).filter(c => inKind(c.id)).map((c,i) => `<a class="ch" href="#" data-id="${c.id}"><b>${esc(c.name)}</b><small>${c.freq ? "التردد: "+esc(c.freq) : "التردد لسه متضافش"}</small></a>`).join("");
@@ -253,7 +264,7 @@ function openDay(id){
   $("dinfo").innerHTML = `التردد: ${c.freq ? esc(c.freq) : "لسه متضافش"}${demo ? " | بيانات تجريبية مش حقيقية" : ""}`;
   $("dlist").innerHTML = list.length
     ? list.map(p => `<li class="${p.e<=now?"past":p.s<=now?"now":""}"><time>${hour(p.s)}</time>${art(p)}<span>${esc(p.t)}${p.s<=now&&now<p.e?" (شغال دلوقتي)":""}</span></li>`).join("")
-    : `<li>جدول النهارده لسه متحدثش. <a href="https://elcinema.com/tvguide/${c.site}/" target="_blank" rel="noopener">شوفه في السينما.كوم</a></li>`;
+    : `<li>جدول النهارده لسه متحدثش. <a href="https://elcinema.com/tvguide/${c.site}" target="_blank" rel="noopener">${c.site ? "شوفه في السينما.كوم" : ""}</a></li>`;
   $("day").showModal();
   const n = $("dlist").querySelector(".now"); if(n) n.scrollIntoView({block:"center"});
 }
@@ -270,6 +281,14 @@ function search(){
   if($("q").value.trim()) scrollTo({top: $("title").getBoundingClientRect().top + scrollY - 100, behavior:"instant"});
   $("title").classList.add("in");
 }
+const logo = u => u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : "";
+function drawMatches(){
+  const q = norm($("q").value), now = Date.now();
+  const all = ((window.TV||{}).matches||[]).filter(m => m.s > now - 108e5 && norm(m.h+" "+m.a+" "+m.l).includes(q));
+  const when = t => new Date(t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"});
+  $("matches").innerHTML = all.length ? [...new Set(all.map(m => m.l))].map((l,i) => `<details ${i<2||q?"open":""}><summary>${esc(l)}</summary>${all.filter(m => m.l===l).map(m => `<div class="m"><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${when(m.s)}</small></div>`).join("")}</details>`).join("") : '<p class="empty">مفيش ماتشات متاحة دلوقتي.</p>';
+}
+drawMatches(); $("q").addEventListener("input", drawMatches); setInterval(drawMatches, 60000);
 $("q").oninput = search;
 $("q").onkeydown = e => { if(e.key === "Enter") $("q").blur(); }; render(); setInterval(render, 60000);
 </script>

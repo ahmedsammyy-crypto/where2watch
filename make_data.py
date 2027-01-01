@@ -17,14 +17,19 @@ if not progs:
 progs.sort(key=lambda x: x["s"])
 # بوسترات من TMDB (لو TMDB_KEY متضاف). بنقبل المطابقة التامة للاسم بس
 def clean(t):
-    return re.sub(r"^(فيلم|مسلسل)\s+|\s*[\(\[].*?[\)\]]|\s+(ح|الحلقة)\s*\d+$", "", t).strip().casefold()
+    t = re.sub(r"[\(\[].*?[\)\]]", "", t)
+    t = re.sub(r"^\s*(فيلم|مسلسل)\s+|\s+(ح|الحلقة|الموسم|ج)\s*\d+.*$", "", t).casefold()
+    t = re.sub(r"[أإآ]", "ا", t).replace("ة", "ه").replace("ى", "ي")
+    return " ".join(re.sub(r"[^\w\s]|[\u064b-\u0652]", " ", t).split())
 def poster(title, key):
-    q = urllib.parse.urlencode({"api_key": key, "query": clean(title), "language": "ar"})
-    with urllib.request.urlopen("https://api.themoviedb.org/3/search/multi?" + q, timeout=20) as r:
-        for x in json.load(r).get("results", []):
-            names = [x.get(k) for k in ("title", "name", "original_title", "original_name")]
-            if x.get("poster_path") and clean(title) in [clean(n) for n in names if n]:
-                return "https://image.tmdb.org/t/p/w185" + x["poster_path"]
+    want = clean(title)
+    for lang in ("ar", "en"):
+        q = urllib.parse.urlencode({"api_key": key, "query": want, "language": lang})
+        with urllib.request.urlopen("https://api.themoviedb.org/3/search/multi?" + q, timeout=20) as r:
+            for x in json.load(r).get("results", []):
+                names = [x.get(k) for k in ("title", "name", "original_title", "original_name")]
+                if x.get("poster_path") and want in [clean(n) for n in names if n]:
+                    return "https://image.tmdb.org/t/p/w185" + x["poster_path"]
     return ""
 def add_posters(progs):
     key = os.environ.get("TMDB_KEY")
@@ -42,6 +47,28 @@ def add_posters(progs):
             p["img"] = cache[p["t"]]
 add_posters(progs)
 
+LEAGUES = {"egy.1": "الدوري المصري", "ksa.1": "الدوري السعودي", "eng.1": "الدوري الإنجليزي", "esp.1": "الدوري الإسباني", "ita.1": "الدوري الإيطالي", "ger.1": "الدوري الألماني", "fra.1": "الدوري الفرنسي", "uefa.champions": "دوري أبطال أوروبا", "caf.champions": "دوري أبطال أفريقيا"}
+def matches():
+    out = []
+    today = dt.datetime.now(dt.timezone.utc).date()
+    for slug, league in LEAGUES.items():
+        for d in range(7):
+            url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={today + dt.timedelta(d):%Y%m%d}"
+            try:
+                with urllib.request.urlopen(url, timeout=20) as r:
+                    events = json.load(r).get("events", [])
+                for e in events:
+                    teams = {c["homeAway"]: c for c in e["competitions"][0]["competitors"]}
+                    h, a = teams["home"], teams["away"]
+                    state = e["status"]["type"]["state"]
+                    out.append({"l": league, "h": h["team"]["displayName"], "a": a["team"]["displayName"], "hl": h["team"].get("logo", ""), "al": a["team"].get("logo", ""),
+                                "s": int(dt.datetime.fromisoformat(e["date"].replace("Z", "+00:00")).timestamp() * 1000),
+                                "score": "" if state == "pre" else f'{h.get("score", "")} - {a.get("score", "")}'})
+            except Exception as ex:
+                print("matches error:", slug, type(ex).__name__)
+                break
+    print(len(out), "ماتش")
+    return sorted(out, key=lambda x: x["s"])
 now = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
-open("data.js", "w", encoding="utf-8").write("window.TV=" + json.dumps({"updated": now, "programs": progs}, ensure_ascii=False) + ";")
+open("data.js", "w", encoding="utf-8").write("window.TV=" + json.dumps({"updated": now, "programs": progs, "matches": matches()}, ensure_ascii=False) + ";")
 print(len(progs), "برنامج")

@@ -178,5 +178,96 @@
   "name": "بي إن موفيز أكشن",
   "site": "1323",
   "freq": ""
+ },
+ {
+  "id": "CartoonNetworkArabic.ae@SD",
+  "name": "كرتون نتورك بالعربية",
+  "site": "",
+  "freq": "",
+  "kind": "كرتون"
+ },
+ {
+  "id": "MBC3.ae@SD",
+  "name": "إم بي سي 3",
+  "site": "",
+  "freq": "",
+  "kind": "كرتون"
+ },
+ {
+  "id": "SpacetoonArabic.ae@SD",
+  "name": "سبيس تون",
+  "site": "",
+  "freq": "",
+  "kind": "كرتون"
+ },
+ {
+  "id": "AbuDhabiSports1.ae@SD",
+  "name": "أبو ظبي الرياضية 1",
+  "site": "",
+  "freq": "",
+  "kind": "رياضة"
+ },
+ {
+  "id": "DubaiSports1.ae@SD",
+  "name": "دبي الرياضية 1",
+  "site": "",
+  "freq": "",
+  "kind": "رياضة"
+ },
+ {
+  "id": "SharjahSports.ae@SD",
+  "name": "الشارقة الرياضية",
+  "site": "",
+  "freq": "",
+  "kind": "رياضة"
+ },
+ {
+  "id": "Baraem.qa@SD",
+  "name": "براعم",
+  "site": "",
+  "freq": "",
+  "kind": "كرتون"
+ },
+ {
+  "id": "beINSports2.qa@MENA",
+  "name": "beIN SPORTS 2",
+  "site": "",
+  "freq": "",
+  "kind": "رياضة"
+ },
+ {
+  "id": "beINSports3.qa@MENA",
+  "name": "beIN SPORTS 3",
+  "site": "",
+  "freq": "",
+  "kind": "رياضة"
+ },
+ {
+  "id": "beINSports4.qa@MENA",
+  "name": "beIN SPORTS 4",
+  "site": "",
+  "freq": "",
+  "kind": "رياضة"
+ },
+ {
+  "id": "beINSports5.qa@MENA",
+  "name": "beIN SPORTS 5",
+  "site": "",
+  "freq": "",
+  "kind": "رياضة"
+ },
+ {
+  "id": "beINSports6.qa@MENA",
+  "name": "beIN SPORTS 6",
+  "site": "",
+  "freq": "",
+  "kind": "رياضة"
+ },
+ {
+  "id": "beINSports7.qa@MENA",
+  "name": "beIN SPORTS 7",
+  "site": "",
+  "freq": "",
+  "kind": "رياضة"
  }
 ]

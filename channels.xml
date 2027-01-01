@@ -30,4 +30,17 @@
   <channel site="elcinema.com" site_id="1156" lang="ar" xmltv_id="NileDrama.eg@SD">نايل دراما</channel>
   <channel site="elcinema.com" site_id="1101" lang="ar" xmltv_id="ERTU1.eg@SD">قناة مصر الأولى</channel>
   <channel site="elcinema.com" site_id="1323" lang="ar" xmltv_id="beINMovies2Action.qa@SD">بي إن موفيز أكشن</channel>
+  <channel site="elcinema.com" site_id="1242" lang="ar" xmltv_id="CartoonNetworkArabic.ae@SD">نتورك بالعربية</channel>
+  <channel site="elcinema.com" site_id="1241" lang="ar" xmltv_id="MBC3.ae@SD">إم بي سي 3</channel>
+  <channel site="sat.tv" site_id="1#38#سبيس تون" lang="ar" xmltv_id="SpacetoonArabic.ae@SD">سبيس تون</channel>
+  <channel site="sat.tv" site_id="1#38#أبو ظبي الرياضية 1" lang="ar" xmltv_id="AbuDhabiSports1.ae@SD">أبو ظبي الرياضية 1</channel>
+  <channel site="sat.tv" site_id="1#38#دبي الرياضية 1" lang="ar" xmltv_id="DubaiSports1.ae@SD">دبي الرياضية 1</channel>
+  <channel site="sat.tv" site_id="1#38#الشارقة الرياضية" lang="ar" xmltv_id="SharjahSports.ae@SD">الشارقة الرياضية</channel>
+  <channel site="bein.com" site_id="entertainment#25" lang="ar" xmltv_id="Baraem.qa@SD">BaraemTV</channel>
+  <channel site="bein.com" site_id="sports#2" lang="ar" xmltv_id="beINSports2.qa@MENA">beINSPORTS2</channel>
+  <channel site="bein.com" site_id="sports#3" lang="ar" xmltv_id="beINSports3.qa@MENA">beINSPORTS3</channel>
+  <channel site="bein.com" site_id="sports#4" lang="ar" xmltv_id="beINSports4.qa@MENA">beINSPORT4</channel>
+  <channel site="bein.com" site_id="sports#5" lang="ar" xmltv_id="beINSports5.qa@MENA">beINSPORTS5</channel>
+  <channel site="bein.com" site_id="sports#6" lang="ar" xmltv_id="beINSports6.qa@MENA">beINSPORTS6</channel>
+  <channel site="bein.com" site_id="sports#7" lang="ar" xmltv_id="beINSports7.qa@MENA">beINSPORTS7</channel>
 </channels>

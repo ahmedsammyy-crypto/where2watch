@@ -294,8 +294,17 @@ function drawMatches(){
   const q = norm($("q").value), now = Date.now();
   const all = ((window.TV||{}).matches||[]).filter(m => m.s > now - 108e5 && norm(m.h+" "+m.a+" "+m.l).includes(q));
   const when = t => new Date(t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"});
-  $("matches").innerHTML = all.length ? [...new Set(all.map(m => m.l))].map((l,i) => `<details ${i<2||q?"open":""}><summary>${esc(l)}</summary>${all.filter(m => m.l===l).map(m => `<div class="m"><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${when(m.s)}</small></div>`).join("")}</details>`).join("") : '<p class="empty">مفيش ماتشات متاحة دلوقتي.</p>';
+  const names = (window.TV||{}).leagues || [...new Set(all.map(m => m.l))];
+  const html = names.map(l => {
+    const list = all.filter(m => m.l === l).slice(0, 30);
+    if(q && !list.length) return "";
+    const open = q || opened.has(l);
+    return `<details data-l="${esc(l)}" ${open?"open":""}><summary>${esc(l)} (${list.length})</summary>${list.map(m => `<div class="m"><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${when(m.s)}</small></div>`).join("") || '<p class="empty">مفيش مواعيد متاحة من المصدر دلوقتي.</p>'}</details>`;
+  }).join("");
+  $("matches").innerHTML = html || '<p class="empty">مفيش ماتشات متاحة دلوقتي.</p>';
 }
+const opened = new Set();
+$("matches").addEventListener("toggle", e => { const d = e.target; d.open ? opened.add(d.dataset.l) : opened.delete(d.dataset.l); }, true);
 drawMatches(); $("q").addEventListener("input", drawMatches); setInterval(drawMatches, 60000);
 $("q").oninput = search;
 function show(){

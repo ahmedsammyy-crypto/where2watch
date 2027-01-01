@@ -47,15 +47,19 @@ def add_posters(progs):
             p["img"] = cache[p["t"]]
 add_posters(progs)
 
-LEAGUES = {"egy.1": "الدوري المصري", "ksa.1": "الدوري السعودي", "eng.1": "الدوري الإنجليزي", "esp.1": "الدوري الإسباني", "ita.1": "الدوري الإيطالي", "ger.1": "الدوري الألماني", "fra.1": "الدوري الفرنسي", "uefa.champions": "دوري أبطال أوروبا", "caf.champions": "دوري أبطال أفريقيا"}
+LEAGUES = {"egy.1": "الدوري المصري", "uefa.champions": "دوري أبطال أوروبا", "caf.champions": "دوري أبطال أفريقيا",
+           "eng.1": "الدوري الإنجليزي", "esp.1": "الدوري الإسباني", "ita.1": "الدوري الإيطالي", "ger.1": "الدوري الألماني",
+           "fra.1": "الدوري الفرنسي", "tur.1": "الدوري التركي", "ksa.1": "الدوري السعودي", "uefa.europa": "الدوري الأوروبي",
+           "afc.champions": "دوري أبطال آسيا", "caf.confed": "الكونفدرالية الأفريقية", "eng.fa": "كأس إنجلترا",
+           "esp.copa_del_rey": "كأس ملك إسبانيا", "ita.coppa_italia": "كأس إيطاليا", "caf.nations": "كأس أمم أفريقيا"}
 def matches():
     out = []
     today = dt.datetime.now(dt.timezone.utc).date()
     for slug, league in LEAGUES.items():
-        for d in range(7):
-            url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={today + dt.timedelta(d):%Y%m%d}"
-            try:
-                with urllib.request.urlopen(url, timeout=20) as r:
+        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?limit=300&dates={today:%Y%m%d}-{today + dt.timedelta(45):%Y%m%d}"
+        before = len(out)
+        try:
+                with urllib.request.urlopen(url, timeout=30) as r:
                     events = json.load(r).get("events", [])
                 for e in events:
                     teams = {c["homeAway"]: c for c in e["competitions"][0]["competitors"]}
@@ -64,11 +68,11 @@ def matches():
                     out.append({"l": league, "h": h["team"]["displayName"], "a": a["team"]["displayName"], "hl": h["team"].get("logo", ""), "al": a["team"].get("logo", ""),
                                 "s": int(dt.datetime.fromisoformat(e["date"].replace("Z", "+00:00")).timestamp() * 1000),
                                 "score": "" if state == "pre" else f'{h.get("score", "")} - {a.get("score", "")}'})
-            except Exception as ex:
-                print("matches error:", slug, type(ex).__name__)
-                break
+        except Exception as ex:
+                print("matches error:", slug, ex)
+        print("matches:", slug, len(out) - before)
     print(len(out), "ماتش")
     return sorted(out, key=lambda x: x["s"])
 now = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
-open("data.js", "w", encoding="utf-8").write("window.TV=" + json.dumps({"updated": now, "programs": progs, "matches": matches()}, ensure_ascii=False) + ";")
+open("data.js", "w", encoding="utf-8").write("window.TV=" + json.dumps({"updated": now, "programs": progs, "matches": matches(), "leagues": list(LEAGUES.values())}, ensure_ascii=False) + ";")
 print(len(progs), "برنامج")

@@ -33,7 +33,7 @@ def scores(s):
             h=html.unescape(names[0]).strip(); a=html.unescape(names[1]).strip()
             out[(h,a)]=dict(score=f"{hs.group(1).strip()} - {as_.group(1).strip()}", status=(stat.group(1).strip() if stat else ''))
     return out
-today=datetime.date(2027,1,1)
+today=datetime.date.today()
 logo_map={}; sc={}; cup={}
 for off in range(-45,31):
     d=(today+datetime.timedelta(days=off)).isoformat()
@@ -53,6 +53,8 @@ for k,v in sorted(cup.items(), key=lambda x:x[1]['s']):
     x=sc.get((v['h'],v['a'])) or {}
     v['score']=x.get('score',''); v['status']=x.get('status','')
     ms.append(v)
+if len(ms) < 3:
+    print('too few cup matches scraped, keeping the previous file'); raise SystemExit(0)
 out={'updated':int(datetime.datetime.now(datetime.timezone.utc).timestamp()*1000),'source':'https://www.filgoal.com/championships/1711','matches':ms}
 json.dump(out,open('media/eg-cup.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
 print('cup matches',len(ms),'teams with logo',len(logo_map))

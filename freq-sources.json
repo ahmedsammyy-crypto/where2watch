@@ -1,0 +1,410 @@
+{
+ "AbuDhabiSports1.ae@SD": {
+  "channel": "أبو ظبي الرياضية 1",
+  "freq": "11411",
+  "pol": "أفقي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "AlKingDrama.tv@SD": {
+  "channel": "الكينغ دراما",
+  "freq": "",
+  "note": "not found on any current transponder list (checked Nilesat official list + KingOfSat 7W/8W/13E/26E)",
+  "source": null
+ },
+ "AlNahar.eg@SD": {
+  "channel": "النهار",
+  "freq": "11785",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "AlNaharDrama.eg@SD": {
+  "channel": "النهار دراما",
+  "freq": "11785",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "AlShashaDrama.tv@SD": {
+  "channel": "الشاشة دراما",
+  "freq": "",
+  "note": "not found on any current transponder list (checked Nilesat official list + KingOfSat 7W/8W/13E/26E)",
+  "source": null
+ },
+ "AlhayatTV.eg@SD": {
+  "channel": "الحياة",
+  "freq": "12207",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "Baraem.qa@SD": {
+  "channel": "براعم",
+  "freq": "11390",
+  "pol": "أفقي",
+  "satellite": "سهيل سات 26° شرق",
+  "source": "https://en.kingofsat.net/freqs.php?pos=26E",
+  "source_name": "KingOfSat"
+ },
+ "BeirutDrama.tv@SD": {
+  "channel": "بيروت دراما",
+  "freq": "",
+  "note": "not found on any current transponder list (checked Nilesat official list + KingOfSat 7W/8W/13E/26E)",
+  "source": null
+ },
+ "CBC.eg@SD": {
+  "channel": "سي بي سي",
+  "freq": "11785",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "CBCDrama.eg@SD": {
+  "channel": "سي بي سي دراما",
+  "freq": "11785",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "CartoonNetworkArabic.ae@SD": {
+  "channel": "كرتون نتورك بالعربية",
+  "freq": "11137",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 8° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "DMC.eg@SD": {
+  "channel": "دي إم سي",
+  "freq": "12092",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "DMCDrama.eg@SD": {
+  "channel": "دي إم سي دراما",
+  "freq": "12092",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "DubaiSports1.ae@SD": {
+  "channel": "دبي الرياضية 1",
+  "freq": "12418",
+  "pol": "أفقي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "ERTU1.eg@SD": {
+  "channel": "قناة مصر الأولى",
+  "freq": "11766",
+  "pol": "أفقي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "ElOmdaDrama.tv@SD": {
+  "channel": "العمدة دراما",
+  "freq": "",
+  "note": "not found on any current transponder list (checked Nilesat official list + KingOfSat 7W/8W/13E/26E)",
+  "source": null
+ },
+ "ElfadjerDrama.tv@SD": {
+  "channel": "الفجر دراما",
+  "freq": "",
+  "note": "not found on any current transponder list (checked Nilesat official list + KingOfSat 7W/8W/13E/26E)",
+  "source": null
+ },
+ "ElzaeemDrama.tv@SD": {
+  "channel": "الزعيم دراما",
+  "freq": "",
+  "note": "not found on any current transponder list (checked Nilesat official list + KingOfSat 7W/8W/13E/26E)",
+  "source": null
+ },
+ "MBC1.ae@SD": {
+  "channel": "إم بي سي",
+  "freq": "12400",
+  "pol": "رأسي",
+  "satellite": "بدر 26° شرق",
+  "source": "https://en.kingofsat.net/freqs.php?pos=26E",
+  "source_name": "KingOfSat"
+ },
+ "MBC2.ae@SD": {
+  "channel": "إم بي سي 2",
+  "freq": "11554",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "MBC3.ae@SD": {
+  "channel": "إم بي سي 3",
+  "freq": "11554",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "MBC4.ae@SD": {
+  "channel": "إم بي سي 4",
+  "freq": "11554",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "MBC5.ae@SD": {
+  "channel": "إم بي سي 5",
+  "freq": "11554",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "MBCAction.ae@SD": {
+  "channel": "إم بي سي أكشن",
+  "freq": "11554",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "MBCBollywood.ae@SD": {
+  "channel": "إم بي سي بوليوود",
+  "freq": "11554",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "MBCDrama.ae@SD": {
+  "channel": "إم بي سي دراما",
+  "freq": "11554",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "MBCMasr.eg@SD": {
+  "channel": "إم بي سي مصر",
+  "freq": "12015",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "MBCMasr2.eg@SD": {
+  "channel": "إم بي سي مصر 2",
+  "freq": "11823",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "MBCMasrDrama.sa@SD": {
+  "channel": "إم بي سي مصر دراما",
+  "freq": "11219",
+  "pol": "أفقي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "MBCMax.ae@SD": {
+  "channel": "إم بي سي ماكس",
+  "freq": "11554",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "Mix.tv@SD": {
+  "channel": "ميكس",
+  "freq": "11785",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "NileDrama.eg@SD": {
+  "channel": "نايل دراما",
+  "freq": "11842",
+  "pol": "أفقي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "OnDrama.eg@SD": {
+  "channel": "أون دراما",
+  "freq": "11862",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "OnE.eg@SD": {
+  "channel": "أون إي",
+  "freq": "11862",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "OneMovies.tv@SD": {
+  "channel": "One Movies",
+  "freq": "",
+  "note": "not found on any current transponder list (checked Nilesat official list + KingOfSat 7W/8W/13E/26E)",
+  "source": null
+ },
+ "RotanaCinemaEgypt.eg@SD": {
+  "channel": "روتانا سينما مصر",
+  "freq": "12226",
+  "pol": "أفقي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "RotanaCinemaKSA.sa@SD": {
+  "channel": "روتانا سينما",
+  "freq": "12226",
+  "pol": "أفقي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "RotanaClassic.sa@SD": {
+  "channel": "روتانا كلاسيك",
+  "freq": "12226",
+  "pol": "أفقي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "RotanaComedy.sa@SD": {
+  "channel": "روتانا كوميدي",
+  "freq": "11350",
+  "pol": "أفقي",
+  "satellite": "سهيل سات 26° شرق",
+  "source": "https://en.kingofsat.net/freqs.php?pos=26E",
+  "source_name": "KingOfSat"
+ },
+ "RotanaDrama.sa@SD": {
+  "channel": "روتانا دراما",
+  "freq": "12226",
+  "pol": "أفقي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "SadaElbalad.eg@SD": {
+  "channel": "صدى البلد",
+  "freq": "11823",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "SadaElbaladDrama.eg@SD": {
+  "channel": "صدى البلد دراما",
+  "freq": "11823",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "SharjahSports.ae@SD": {
+  "channel": "الشارقة الرياضية",
+  "freq": "11013",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 8° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "SpacetoonArabic.ae@SD": {
+  "channel": "سبيس تون",
+  "freq": "11785",
+  "pol": "رأسي",
+  "satellite": "نايل سات 7° غرب",
+  "source": "https://nilesat.org/channels/",
+  "source_name": "Nilesat official channel list"
+ },
+ "SukariyaDrama.tv@SD": {
+  "channel": "السكرية دراما",
+  "freq": "",
+  "note": "not found on any current transponder list (checked Nilesat official list + KingOfSat 7W/8W/13E/26E)",
+  "source": null
+ },
+ "ZeeAflam.tv@SD": {
+  "channel": "زي أفلام",
+  "freq": "12322",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "beINMovies2Action.qa@SD": {
+  "channel": "بي إن موفيز أكشن",
+  "freq": "10890",
+  "pol": "أفقي",
+  "satellite": "سهيل سات 26° شرق",
+  "source": "https://en.kingofsat.net/freqs.php?pos=26E",
+  "source_name": "KingOfSat"
+ },
+ "beINSports2.qa@MENA": {
+  "channel": "beIN SPORTS 2",
+  "freq": "12245",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "beINSports3.qa@MENA": {
+  "channel": "beIN SPORTS 3",
+  "freq": "11013",
+  "pol": "أفقي",
+  "satellite": "يوتلسات 8° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=8.0W",
+  "source_name": "KingOfSat"
+ },
+ "beINSports4.qa@MENA": {
+  "channel": "beIN SPORTS 4",
+  "freq": "11054",
+  "pol": "أفقي",
+  "satellite": "يوتلسات 8° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=8.0W",
+  "source_name": "KingOfSat"
+ },
+ "beINSports5.qa@MENA": {
+  "channel": "beIN SPORTS 5",
+  "freq": "12245",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ },
+ "beINSports6.qa@MENA": {
+  "channel": "beIN SPORTS 6",
+  "freq": "11054",
+  "pol": "أفقي",
+  "satellite": "يوتلسات 8° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=8.0W",
+  "source_name": "KingOfSat"
+ },
+ "beINSports7.qa@MENA": {
+  "channel": "beIN SPORTS 7",
+  "freq": "12245",
+  "pol": "رأسي",
+  "satellite": "يوتلسات 7° غرب",
+  "source": "https://en.kingofsat.net/freqs.php?pos=7.0W",
+  "source_name": "KingOfSat"
+ }
+}

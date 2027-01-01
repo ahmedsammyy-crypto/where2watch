@@ -184,6 +184,26 @@ input,input:focus{background:#221517;transform:none}
 .float .tile{box-shadow:0 8px 16px #0008}
 body:not([data-view=home]) main{padding-top:8px}
 .live{display:block;font-style:normal;font-size:12px;color:#fff;background:#e10600;border-radius:99px;padding:0 8px;margin-top:4px}
+/* v2: أزرار أوضح + بديل بوستر مصمم + شعارات الماتشات */
+button,.c a[data-id]{font:700 15px/1 'El Messiri',system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#ff2a1f,#b80500);box-shadow:0 2px 0 #630200,0 8px 20px #e1060033;transition:transform .12s,box-shadow .12s,filter .12s}
+button:hover,.c a[data-id]:hover{filter:brightness(1.1)}
+button:active,.c a[data-id]:active{transform:translateY(2px);box-shadow:0 0 0 #630200,0 2px 8px #e1060033}
+.c a[data-id]{margin:10px 0 2px;font-size:14px}
+.c a[data-id]::after{content:'‹';font-size:19px;line-height:0;opacity:.85}
+dialog header button{background:#ffffff1a;border:1px solid #ffffff33;box-shadow:none;min-height:38px;padding:0 16px;font-size:14px;border-radius:10px;color:#fff}
+dialog header button:hover{background:#ffffff2e;filter:none}
+.dock{padding:7px;gap:6px;background:#121214e0;border:1px solid #ffffff2e}
+.dock a{display:flex;align-items:center;min-height:38px;padding:0 14px;transition:background .15s}
+.dock a[aria-current=true]{background:linear-gradient(135deg,#ff2a1f,#b80500);box-shadow:0 4px 12px #e1060055}
+.chips button{min-height:38px;padding:0 16px;border-radius:999px;font-size:14px;box-shadow:none}
+.poster.none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:repeating-linear-gradient(135deg,#1c1c21 0 7px,#17171a 7px 14px);border:1px solid #ffffff14;color:#8d8d97;font:600 20px 'El Messiri',sans-serif;line-height:1;text-align:center;padding:4px}
+.poster.none svg{width:17px;height:17px;opacity:.5;flex:none}
+.poster.none b{font-weight:600;color:#adadb8}
+.poster.vs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(160deg,#202027,#101014);border:1px solid #ffffff14;border-radius:12px}
+.poster.vs img{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 4px #0008)}
+.poster.vs i{font:700 8px/1 'El Messiri',sans-serif;color:#8d8d97;font-style:normal;letter-spacing:.6px}
+#dlist .poster.none{font-size:12px;gap:2px}#dlist .poster.none svg{width:10px;height:10px}
+#dlist .poster.vs img{width:17px;height:17px}#dlist .poster.vs i{font-size:6px}
 </style>
 </head>
 <body>
@@ -203,7 +223,7 @@ body:not([data-view=home]) main{padding-top:8px}
   <div id="matches"></div>
   <h2 id="lh">القنوات والترددات</h2>
   <div class="list" id="list"></div>
-<p class="credit">البوسترات من <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+<p class="credit">البوسترات من <a href="https://elcinema.com" target="_blank" rel="noopener">السينما.كوم</a> و<a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. الترددات من <a href="https://nilesat.org/channels/" target="_blank" rel="noopener">شركة نايل سات</a> و<a href="https://en.kingofsat.net" target="_blank" rel="noopener">KingOfSat</a>.</p>
 </main>
 <dialog id="stats" aria-labelledby="sname"><header><h2 id="sname"></h2><button id="sclose">قفل</button></header><div id="sbody"></div></dialog>
 <dialog id="day" aria-labelledby="dname"><header><h2 id="dname"></h2><button id="close">قفل</button></header><p id="dinfo"></p><ol id="dlist"></ol></dialog>
@@ -217,15 +237,51 @@ const chans = Object.fromEntries((window.CHANNELS||[]).map(c => [c.id, c]));
 let programs = (window.TV||{}).programs || [], demo = false;
 const norm = s => s.toLowerCase().replace(/[\u064B-\u0652]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
 const esc = s => String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const freqLabel = c => c.freq ? esc(c.freq) + (c.pol ? " " + esc(c.pol) : "") + (c.sat ? " · " + esc(c.sat) : "") : "لسه متضافش";
 const fmt = t => new Date(t).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",hour:"numeric",minute:"2-digit"});
-const art = p => p.img ? `<img class="poster" src="${esc(p.img)}" alt="بوستر ${esc(p.t)}" loading="lazy">` : `<div class="poster none">${esc(p.t.trim()[0])}</div>`;
-addEventListener("error", e => { const i = e.target; if(i.tagName === "IMG" && i.matches("img.poster")){ const d = document.createElement("div"); d.className = "poster none"; i.replaceWith(d); } }, true);
+// فن البوستر: صورة حقيقية ← شعارات الفريقين للماتشات ← بديل مصمم بدل الحرف البايظ
+const CRESTS = {};
+for(const m of ((window.TV||{}).matches||[])){ if(m.h && m.hl) CRESTS[m.h] = m.hl; if(m.a && m.al) CRESTS[m.a] = m.al; }
+const PHICON = {
+  sport:'<circle cx="24" cy="24" r="17"/><path d="M24 7v7M24 34v7M7 24h7M34 24h7M12 12l5 5M31 31l5 5M36 12l-5 5M17 31l-5 5"/>',
+  news:'<path d="M7 13h26v22H7zM33 20h8v15H33"/><path d="M11 19h18M11 25h18M11 31h10"/>',
+  kids:'<circle cx="24" cy="17" r="7"/><path d="M11 42a13 13 0 0126 0"/>',
+  film:'<path d="M7 16h34v22H7zM7 16l-2-6 30-6 2 6"/><path d="M13 10l4 6M23 8l4 6"/>',
+  tv:'<path d="M8 13h32v22H8zM18 41h12"/><path d="M17 7l7 6 7-6"/>'
+};
+function phKind(t){
+  const s = t.toLowerCase();
+  if(/ vs | ضد |الدوري|كأس|كاس|league|cup|week \d|md \d|champions|open|تنس|سلة/.test(s)) return "sport";
+  if(/نشرة|نيوز|اخبار|أخبار|news|التاسعة|صباح|حديث/.test(s)) return "news";
+  if(/كرتون|اطفال|أطفال|kids|انيميشن|سبيستون/.test(s)) return "kids";
+  if(/فيلم|movie|film/.test(s)) return "film";
+  return "tv";
+}
+const ph = t => `<div class="poster none"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${PHICON[phKind(t)]}</svg><b>${esc((t.trim()[0]||"؟"))}</b></div>`;
+function crests(t){
+  const i = t.indexOf(" vs "); if(i < 0) return null;
+  const h = t.slice(0, i).trim(), a = t.slice(i + 4).split(" - ")[0].replace(/\)+\s*$/,"").trim();
+  const hl = CRESTS[h] || CRESTS[h.replace(/\)+\s*$/,"").trim()], al = CRESTS[a];
+  return hl && al ? [hl, al] : null;
+}
+const art = p => {
+  if(p.img) return `<img class="poster" src="${esc(p.img)}" alt="بوستر ${esc(p.t)}" loading="lazy">`;
+  const cr = crests(p.t);
+  if(cr) return `<div class="poster vs" data-t="${esc(p.t)}"><img src="${esc(cr[0])}" alt="" loading="lazy"><i>VS</i><img src="${esc(cr[1])}" alt="" loading="lazy"></div>`;
+  return ph(p.t);
+};
+addEventListener("error", e => {
+  const i = e.target; if(i.tagName !== "IMG") return;
+  const w = document.createElement("div");
+  if(i.matches("img.poster")){ w.innerHTML = ph((i.alt||"").replace(/^بوستر /,"")); i.replaceWith(w.firstElementChild); }
+  else if(i.closest(".poster.vs")){ const box = i.closest(".poster.vs"); w.innerHTML = ph(box.dataset.t||""); box.replaceWith(w.firstElementChild); }
+}, true);
 function card(p, now){
   const c = chans[p.c]; if(!c) return "";
   const live = p.s <= now && now < p.e;
   return `<article class="c">${art(p)}<div class="info"><b>${esc(c.name)}</b><h3>${esc(p.t)}</h3>
   <small>${live ? "شغال دلوقتي" : fmt(p.s)}</small>
-  <small>التردد: ${c.freq ? esc(c.freq) : "لسه متضافش"}</small>
+  <small>التردد: ${freqLabel(c)}</small>
   <a href="#" data-id="${c.id}">جدول النهارده</a>
   ${live ? `<div class="prog"><i style="width:${(now-p.s)/(p.e-p.s)*100}%"></i></div>` : ""}</div></article>`;
 }
@@ -272,7 +328,7 @@ function inView(id){ const sport = (chans[id]||{}).kind === "رياضة"; return
 function inKind(id){ const c = chans[id]||{}; return view === "sports" || kind === "الكل" || c.kind === kind || KINDS[kind].includes(c.site); }
 function drawChannels(){
   $("chips").innerHTML = Object.keys(KINDS).map(k => `<button aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join("");
-  $("list").innerHTML = (window.CHANNELS||[]).filter(c => inView(c.id) && inKind(c.id)).map((c,i) => `<a class="ch" href="#" data-id="${c.id}"><b>${esc(c.name)}</b><small>${c.freq ? "التردد: "+esc(c.freq) : "التردد لسه متضافش"}</small></a>`).join("");
+  $("list").innerHTML = (window.CHANNELS||[]).filter(c => inView(c.id) && inKind(c.id)).map((c,i) => `<a class="ch" href="#" data-id="${c.id}"><b>${esc(c.name)}</b><small>${c.freq ? "التردد: "+freqLabel(c) : "التردد لسه متضافش"}</small></a>`).join("");
 }
 $("chips").onclick = e => { const k = e.target.dataset.k; if(k){ kind = k; drawChannels(); render(); } };
 drawChannels();
@@ -282,7 +338,7 @@ function openDay(id){
   const c = chans[id], now = Date.now(), today = day(now);
   const list = programs.filter(p => p.c === id && (day(p.s) === today || (p.s <= now && now < p.e))).sort((a,b) => a.s-b.s);
   $("dname").textContent = c.name;
-  $("dinfo").innerHTML = `التردد: ${c.freq ? esc(c.freq) : "لسه متضافش"}${demo ? " | بيانات تجريبية مش حقيقية" : ""}`;
+  $("dinfo").innerHTML = `التردد: ${freqLabel(c)}${demo ? " | بيانات تجريبية مش حقيقية" : ""}`;
   $("dlist").innerHTML = list.length
     ? list.map(p => `<li class="${p.e<=now?"past":p.s<=now?"now":""}"><time>${hour(p.s)}</time>${art(p)}<span>${esc(p.t)}${p.s<=now&&now<p.e?" (شغال دلوقتي)":""}</span></li>`).join("")
     : `<li>جدول النهارده لسه متحدثش. <a href="https://elcinema.com/tvguide/${c.site}" target="_blank" rel="noopener">${c.site ? "شوفه في السينما.كوم" : ""}</a></li>`;

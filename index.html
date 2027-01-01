@@ -409,6 +409,19 @@ function drawMatches(){
 const opened = new Set();
 $("matches").addEventListener("toggle", e => { const d = e.target; d.open ? opened.add(d.dataset.l) : opened.delete(d.dataset.l); }, true);
 drawMatches(); $("q").addEventListener("input", drawMatches); setInterval(drawMatches, 60000);
+// كاس مصر: بيانات من في الجول (media/eg-cup.json)
+fetch("media/eg-cup.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+  const T = window.TV || (window.TV = {});
+  T.matches = T.matches || []; T.leagues = T.leagues || [];
+  const have = new Set(T.matches.map(m => m.l+"|"+m.h+"|"+m.a+"|"+m.s));
+  for(const m of (d.matches||[])){
+    const s = Date.parse(m.s + "+02:00"); if(!s) continue;
+    if(have.has("كاس مصر|"+m.h+"|"+m.a+"|"+s)) continue;
+    T.matches.push({id:"cup"+s+"_"+m.h, l:"كاس مصر", h:m.h, a:m.a, hl:m.hl||"", al:m.al||"", s, score:m.score||""});
+  }
+  if(!T.leagues.includes("كاس مصر")) T.leagues.unshift("كاس مصر");
+  drawMatches();
+}).catch(()=>{});
 $("q").oninput = search;
 function show(){
   const h = location.hash.slice(1);

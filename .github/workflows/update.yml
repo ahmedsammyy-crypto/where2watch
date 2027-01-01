@@ -416,3 +416,15 @@ jobs:
 
       - id: deploy
         uses: actions/deploy-pages@v4
+
+      - name: Notify on repeated failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list --workflow=update.yml --limit=2 --json conclusion -q '[.[] | select(.conclusion=="failure")] | length' || echo 0)
+          echo "consecutive failures: $n"
+          if [ "$n" -ge 2 ]; then
+            gh issue create               --title "تحديث الجدول فشل مرتين ورا بعض"               --body "آخر تشغيلين فشلوا. اللوج: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
+          fi
+

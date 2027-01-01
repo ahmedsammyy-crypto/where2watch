@@ -195,6 +195,9 @@ body:not([data-view=home]) main{padding-top:8px}
 #refresh{position:fixed;top:10px;inset-inline-start:10px;z-index:7;min-height:34px;padding:0 14px;font-size:13px;border-radius:999px;background:#000000a6;border:1px solid #ffffff33;box-shadow:0 4px 14px #0008;backdrop-filter:blur(8px)}
 #refresh[hidden]{display:none}
 #refresh.spin svg{animation:spin .7s linear infinite}
+/* توقيع الشركة */
+#brand{position:fixed;top:11px;left:13px;z-index:7;font:400 11px/1 'El Messiri',system-ui,-apple-system,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#111;opacity:.48;pointer-events:none;user-select:none;white-space:nowrap}
+@media(max-width:600px){#brand{font-size:8.5px;letter-spacing:.17em;top:8px;left:9px;opacity:.42}}
 @keyframes spin{to{transform:rotate(360deg)}}
 #install[hidden]{display:none}
 /* v2: أزرار أوضح + بديل بوستر مصمم + شعارات الماتشات */
@@ -229,6 +232,7 @@ dialog header button:hover{background:#ffffff2e;filter:none}
 <body>
 <nav class="dock"><a href="#home">الرئيسية</a><a href="#matches">الماتشات</a><a href="#sports">الرياضة</a><a href="#channels">القنوات</a></nav>
 <button id="install" hidden>ثبّت التطبيق</button>
+<span id="brand" aria-hidden="true">SAM GROUP</span>
 <button id="refresh" hidden aria-label="تحديث"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 10-2.3 6"/><path d="M20 5v6h-6"/></svg> تحديث</button>
 <header class="hero" id="top">
   <div class="orbit" id="orbit" aria-hidden="true"></div>

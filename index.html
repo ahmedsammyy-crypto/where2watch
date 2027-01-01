@@ -217,6 +217,11 @@ dialog header button:hover{background:#ffffff2e;filter:none}
 .ch{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:13px 14px 14px}
 .ch .logo-ch{width:40px;height:40px;object-fit:contain;margin-bottom:3px;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px #ffffffb0) drop-shadow(0 2px 3px #000a)}
 .ch b{display:block;font:400 20px 'El Messiri',sans-serif;line-height:1.25}
+/* صور الهدافين */
+.plrow{display:flex;align-items:center;gap:9px;min-width:0}
+.plrow img,.plrow i{width:30px;height:30px;border-radius:50%;flex:none;object-fit:cover;background:#2a2a31;display:grid;place-items:center;font:600 12px 'El Messiri',sans-serif;color:#b9b9c2;font-style:normal;box-shadow:inset 0 0 0 1px #ffffff1f}
+.plmeta{display:flex;flex-direction:column;min-width:0}
+.plmeta small{color:var(--mute)}
 .ch small{color:#ffffffc4;line-height:1.35}
 #dlist .empty-sch{color:var(--mute);padding:14px 4px}
 .poster.none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:repeating-linear-gradient(135deg,#1c1c21 0 7px,#17171a 7px 14px);border:1px solid #ffffff14;color:#8d8d97;font:600 20px 'El Messiri',sans-serif;line-height:1;text-align:center;padding:4px}
@@ -351,6 +356,10 @@ let kind = "الكل";
 KINDS["كرتون"] = [];
 let view = "home";
 let LOGOS = {};
+let PLAYERS = {};
+fetch("media/pl/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+  for(const k in d){ if(d[k] && d[k].file) PLAYERS[k] = d[k].file; }
+}).catch(()=>{});
 fetch("media/logos/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   for(const k in d){ if(d[k] && d[k].file) LOGOS[k] = d[k].file; }
   drawChannels();
@@ -405,7 +414,8 @@ function drawScorers(l){
   const t = ((window.TV||{}).scorers||{})[l];
   if(!t) return "";
   const key = "g:" + l;
-  return `<details class="tbl" data-l="${esc(key)}" ${opened.has(key)?"open":""}><summary>الهدافين</summary><table><tr><th>#</th><th>اللاعب</th><th style="width:3.6em">أهداف</th></tr>${t.map((r,i) => `<tr><td>${i+1}</td><td><span><bdi>${esc(r[0])}</bdi>${r[1] ? `<small><bdi>${esc(r[1])}</bdi></small>` : ""}</span></td><td><b>${r[2]}</b></td></tr>`).join("")}</table></details>`;
+  const av = n => PLAYERS[n] ? `<img src="${esc(PLAYERS[n])}" alt="" loading="lazy">` : `<i>${esc((n.trim()[0]||"؟"))}</i>`;
+  return `<details class="tbl" data-l="${esc(key)}" ${opened.has(key)?"open":""}><summary>الهدافين</summary><table><tr><th>#</th><th>اللاعب</th><th style="width:3.6em">أهداف</th></tr>${t.map((r,i) => `<tr><td>${i+1}</td><td><span class="plrow">${av(r[0])}<span class="plmeta"><bdi>${esc(r[0])}</bdi>${r[1] ? `<small><bdi>${esc(r[1])}</bdi></small>` : ""}</span></span></td><td><b>${r[2]}</b></td></tr>`).join("")}</table></details>`;
 }
 // إحصائيات الماتش: بتتسحب من المصدر لما تدوس على ماتش بدأ
 const STATS = {possessionPct:"الاستحواذ %", totalShots:"التسديدات", shotsOnTarget:"على المرمى", wonCorners:"الركنيات", foulsCommitted:"الأخطاء", offsides:"التسلل", yellowCards:"إنذارات", redCards:"طرد", saves:"تصديات"};

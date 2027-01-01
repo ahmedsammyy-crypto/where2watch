@@ -148,6 +148,14 @@ main{min-height:100vh}
 #matches{scroll-margin-top:90px}
 details{margin-bottom:10px;border-radius:20px;background:#ffffff10;border:1px solid #ffffff26;padding:12px 14px}
 summary{font-weight:700;cursor:pointer}
+.tbl{margin:10px 0;padding:10px 8px}
+.tbl h4{margin:10px 0 4px}
+.tbl table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.8rem;margin-top:8px;text-align:center}
+.tbl th,.tbl td{padding:6px 0;border-bottom:1px solid #ffffff1a;width:1.9em}
+.tbl th:nth-child(2),.tbl td:nth-child(2){width:auto;text-align:start}
+.tbl td span{display:flex;align-items:center;gap:6px;min-width:0}
+.tbl td img{width:18px;height:18px;object-fit:contain;flex:0 0 auto}
+.tbl td bdi{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .m{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 10px;align-items:center;text-align:center;padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
 .m b{color:var(--hot)}.m small{grid-column:1/-1;color:var(--mute)}
 .dock a{padding:10px 9px}
@@ -291,6 +299,12 @@ function search(){
   $("title").classList.add("in");
 }
 const logo = u => u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : "";
+function drawTable(l){
+  const t = ((window.TV||{}).tables||{})[l];
+  if(!t) return "";
+  const key = "t:" + l;
+  return `<details class="tbl" data-l="${esc(key)}" ${opened.has(key)?"open":""}><summary>جدول الترتيب</summary>${t.map(g => `${t.length > 1 ? `<h4><bdi>${esc(g.g)}</bdi></h4>` : ""}<table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>فرق</th><th>نقط</th></tr>${g.rows.map((r,i) => `<tr><td>${i+1}</td><td><span>${logo(r[1])}<bdi>${esc(r[0])}</bdi></span></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td><bdi dir="ltr">${r[6] > 0 ? "+" : ""}${r[6]}</bdi></td><td><b>${r[7]}</b></td></tr>`).join("")}</table>`).join("")}</details>`;
+}
 function drawMatches(){
   const q = norm($("q").value), now = Date.now();
   const all = ((window.TV||{}).matches||[]).filter(m => m.s > now - 864e5 && norm(m.h+" "+m.a+" "+m.l).includes(q));
@@ -300,7 +314,7 @@ function drawMatches(){
     const list = all.filter(m => m.l === l).slice(0, 30);
     if(q && !list.length) return "";
     const open = q || opened.has(l);
-    return `<details data-l="${esc(l)}" ${open?"open":""}><summary>${esc(l)} (${list.length})</summary>${list.map(m => `<div class="m"><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${m.live ? `<em class="live">مباشر ${esc(m.live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${when(m.s)}</small></div>`).join("") || '<p class="empty">مفيش مواعيد متاحة من المصدر دلوقتي.</p>'}</details>`;
+    return `<details data-l="${esc(l)}" ${open?"open":""}><summary>${esc(l)} (${list.length})</summary>${q ? "" : drawTable(l)}${list.map(m => `<div class="m"><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${m.live ? `<em class="live">مباشر ${esc(m.live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${when(m.s)}</small></div>`).join("") || '<p class="empty">مفيش مواعيد متاحة من المصدر دلوقتي.</p>'}</details>`;
   }).join("");
   $("matches").innerHTML = html || '<p class="empty">مفيش ماتشات متاحة دلوقتي.</p>';
 }

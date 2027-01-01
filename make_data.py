@@ -119,6 +119,37 @@ def matches():
         print("matches:", slug, count[slug], errors.get(slug, ""))
     print(len(found), "ماتش")
     return sorted(found.values(), key=lambda x: x["s"])
+# جداول الترتيب (للبطولات اللي ليها جدول بس)
+TABLES = ["uefa.champions", "caf.champions", "eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "tur.1", "ksa.1",
+          "uefa.europa", "afc.champions", "caf.confed"]
+def table(slug):
+    url = f"https://site.api.espn.com/apis/v2/sports/soccer/{slug}/standings"
+    with urllib.request.urlopen(url, timeout=20) as r:
+        data = json.load(r)
+    groups = []
+    for g in data.get("children") or [data]:
+        rows = []
+        for e in (g.get("standings") or {}).get("entries", []):
+            v = {x.get("name"): x.get("value") for x in e.get("stats", [])}
+            n = lambda k: int(v.get(k) or 0)
+            logos = e["team"].get("logos") or [{}]
+            rows.append((n("rank"), [e["team"]["displayName"], logos[0].get("href", ""), n("gamesPlayed"), n("wins"),
+                                     n("ties"), n("losses"), n("pointDifferential"), n("points")]))
+        rows.sort(key=lambda x: (x[0] or 999, -x[1][7], -x[1][6]))
+        if rows:
+            groups.append({"g": g.get("name", "") if data.get("children") else "", "rows": [x[1] for x in rows]})
+    return groups
+def tables():
+    out = {}
+    for slug in TABLES:
+        try:
+            t = table(slug)
+            if t:
+                out[LEAGUES[slug]] = t
+            print("table:", slug, sum(len(g["rows"]) for g in t))
+        except Exception as ex:
+            print("table:", slug, 0, ex)
+    return out
 now = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
-open("data.js", "w", encoding="utf-8").write("window.TV=" + json.dumps({"updated": now, "programs": progs, "matches": matches(), "leagues": list(LEAGUES.values())}, ensure_ascii=False) + ";")
+open("data.js", "w", encoding="utf-8").write("window.TV=" + json.dumps({"updated": now, "programs": progs, "matches": matches(), "leagues": list(LEAGUES.values()), "tables": tables()}, ensure_ascii=False) + ";")
 print(len(progs), "برنامج")

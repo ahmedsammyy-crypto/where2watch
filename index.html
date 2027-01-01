@@ -206,6 +206,10 @@ dialog header button:hover{background:#ffffff2e;filter:none}
 .dock a[aria-current=true]{background:linear-gradient(135deg,#ff2a1f,#b80500);box-shadow:0 4px 12px #e1060055}
 .chips button{min-height:38px;padding:0 16px;border-radius:999px;font-size:14px;box-shadow:none}
 .ch .nosch{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#ffd9d6;background:#0000004d;border:1px solid #ffffff2e;border-radius:8px;padding:2px 8px}
+/* لوجو القناة على الكارت */
+.ch{position:relative;padding-top:16px}
+.ch .logo-ch{position:absolute;top:9px;inset-inline-start:12px;width:26px;height:26px;object-fit:contain;opacity:.95;filter:drop-shadow(0 0 3px #ffffff59) drop-shadow(0 1px 2px #0009);pointer-events:none}
+.ch b{margin-top:2px}
 #dlist .empty-sch{color:var(--mute);padding:14px 4px}
 .poster.none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:repeating-linear-gradient(135deg,#1c1c21 0 7px,#17171a 7px 14px);border:1px solid #ffffff14;color:#8d8d97;font:600 20px 'El Messiri',sans-serif;line-height:1;text-align:center;padding:4px}
 .poster.none svg{width:17px;height:17px;opacity:.5;flex:none}
@@ -336,12 +340,18 @@ const KINDS = {"الكل":null,"أفلام":["1128","1130","1132","1259","1289",
 let kind = "الكل";
 KINDS["كرتون"] = [];
 let view = "home";
+let LOGOS = {};
+fetch("media/logos/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+  for(const k in d){ if(d[k] && d[k].file) LOGOS[k] = d[k].file; }
+  drawChannels();
+}).catch(()=>{});
 function inView(id){ const sport = (chans[id]||{}).kind === "رياضة"; return view === "sports" ? sport : !sport; }
 function inKind(id){ const c = chans[id]||{}; return view === "sports" || kind === "الكل" || c.kind === kind || KINDS[kind].includes(c.site); }
 function drawChannels(){
   $("chips").innerHTML = Object.keys(KINDS).map(k => `<button aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join("");
   const sched = new Set(programs.map(p => p.c));
-  $("list").innerHTML = (window.CHANNELS||[]).filter(c => inView(c.id) && inKind(c.id)).map((c,i) => `<a class="ch" href="#" data-id="${c.id}"><b>${esc(c.name)}</b><small>${c.freq ? "التردد: "+freqLabel(c) : "التردد لسه متضافش"}</small>${sched.has(c.id) ? "" : '<span class="nosch">مفيش جدول متاح</span>'}</a>`).join("");
+  const lg = id => LOGOS[id] ? `<img class="logo-ch" src="${esc(LOGOS[id])}" alt="" loading="lazy">` : "";
+  $("list").innerHTML = (window.CHANNELS||[]).filter(c => inView(c.id) && inKind(c.id)).map((c,i) => `<a class="ch" href="#" data-id="${c.id}">${lg(c.id)}<b>${esc(c.name)}</b><small>${c.freq ? "التردد: "+freqLabel(c) : "التردد لسه متضافش"}</small>${sched.has(c.id) ? "" : '<span class="nosch">مفيش جدول متاح</span>'}</a>`).join("");
 }
 $("chips").onclick = e => { const k = e.target.dataset.k; if(k){ kind = k; drawChannels(); render(); } };
 drawChannels();

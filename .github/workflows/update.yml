@@ -389,6 +389,8 @@ jobs:
         run: python3 scripts/fetch_egypt_cup.py
 
       - name: Commit data.js
+        # لو حد رفع في نفس اللحظة، فشل البوش مايوقفش النشر: الجدول هيتحدث في الدورة اللي بعدها
+        continue-on-error: true
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

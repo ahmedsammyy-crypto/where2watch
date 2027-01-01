@@ -10,6 +10,12 @@
 <meta property="og:url" content="https://ahmedsammyy-crypto.github.io/where2watch/">
 <meta property="og:image" content="https://ahmedsammyy-crypto.github.io/where2watch/logo.png">
 <meta name="apple-mobile-web-app-title" content="Where 2 Watch">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e10600">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
 <link rel="apple-touch-icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -184,6 +190,9 @@ input,input:focus{background:#221517;transform:none}
 .float .tile{box-shadow:0 8px 16px #0008}
 body:not([data-view=home]) main{padding-top:8px}
 .live{display:block;font-style:normal;font-size:12px;color:#fff;background:#e10600;border-radius:99px;padding:0 8px;margin-top:4px}
+/* v3: زرار تثبيت التطبيق */
+#install{position:fixed;bottom:74px;left:50%;translate:-50% 0;z-index:6;min-height:40px;padding:0 20px;border-radius:999px;font-size:14px;background:linear-gradient(135deg,#ff2a1f,#b80500);box-shadow:0 6px 20px #000a,0 0 0 1px #ffffff2e}
+#install[hidden]{display:none}
 /* v2: أزرار أوضح + بديل بوستر مصمم + شعارات الماتشات */
 button,.c a[data-id]{font:700 15px/1 'El Messiri',system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#ff2a1f,#b80500);box-shadow:0 2px 0 #630200,0 8px 20px #e1060033;transition:transform .12s,box-shadow .12s,filter .12s}
 button:hover,.c a[data-id]:hover{filter:brightness(1.1)}
@@ -208,6 +217,7 @@ dialog header button:hover{background:#ffffff2e;filter:none}
 </head>
 <body>
 <nav class="dock"><a href="#home">الرئيسية</a><a href="#matches">الماتشات</a><a href="#sports">الرياضة</a><a href="#channels">القنوات</a></nav>
+<button id="install" hidden>ثبّت التطبيق</button>
 <header class="hero" id="top">
   <div class="orbit" id="orbit" aria-hidden="true"></div>
   <h1><img class="logo" src="logo.png" alt="Where 2 Watch"></h1>
@@ -462,6 +472,17 @@ live(); setInterval(live, 30000);
 addEventListener("hashchange", live); document.addEventListener("visibilitychange", live);
 new IntersectionObserver(([e]) => document.querySelector(".hero").classList.toggle("off", !e.isIntersecting)).observe(document.querySelector(".hero"));
 $("q").onkeydown = e => { if(e.key === "Enter") $("q").blur(); }; render(); setInterval(render, 60000);
+// PWA: تسجيل الـservice worker وزرار التثبيت (أندرويد كروم + آيفون)
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+let installEvt = null;
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if(!standalone()) $("install").hidden = false; });
+addEventListener("appinstalled", () => { installEvt = null; $("install").hidden = true; });
+$("install").onclick = async () => {
+  if(installEvt){ installEvt.prompt(); try{ await installEvt.userChoice; }catch(_){} installEvt = null; $("install").hidden = true; return; }
+  alert("من كروم على الأندرويد: زرار القائمة (⋮) ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\nمن سفاري على الآيفون: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».");
+};
+if(standalone()) $("install").hidden = true;
 </script>
 </body>
 </html>

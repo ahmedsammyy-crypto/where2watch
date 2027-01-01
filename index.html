@@ -152,10 +152,30 @@ summary{font-weight:700;cursor:pointer}
 .m b{color:var(--hot)}.m small{grid-column:1/-1;color:var(--mute)}
 .dock a{padding:10px 9px}
 .team{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.team img{width:44px;height:44px;object-fit:contain}
+/* views */
+body:not([data-view=home]) .hero,body:not([data-view=matches]) #matches,body:not([data-view=matches]) #mh{display:none}
+body:not([data-view=channels]):not([data-view=sports]) #list,body:not([data-view=channels]):not([data-view=sports]) #lh{display:none}
+body[data-view=matches] :is(#chips,#title,#out,#msg),body[data-view=channels] :is(#title,#out,#msg),body[data-view=sports] #chips{display:none}
+.dock a[aria-current=true]{background:#e10600}
+.chips{flex-wrap:wrap;justify-content:center;overflow:visible}
+.chips{gap:8px}
+.chips button{flex:0 0 auto;padding:7px 14px;font-size:15px;text-align:center;line-height:1.6}
+/* smooth scrolling on phones */
+html{scroll-behavior:auto}
+body{background:radial-gradient(circle at 50% 0,#3a0503,transparent 60%) var(--bg);background-repeat:no-repeat}
+button,.c a[data-id],.chips button,input,input:focus,dialog{-webkit-backdrop-filter:none;backdrop-filter:none}
+input,input:focus{background:#221517;transform:none}
+.c,.ch,.ch:nth-child(even){box-shadow:inset 0 1px 1px #ffffff22}
+.c{animation:none;background:#1e1416}
+.logo{filter:none;animation:none}
+.hero h1{transform:none;opacity:1}.hero p{opacity:1}
+.hero.off .float .tile{animation-play-state:paused}
+.float .tile{box-shadow:0 8px 16px #0008}
+body:not([data-view=home]) main{padding-top:8px}
 </style>
 </head>
 <body>
-<nav class="dock"><a href="#top">الرئيسية</a><a href="#chips">شغال دلوقتي</a><a href="#list">القنوات</a><a href="#matches">الماتشات</a></nav>
+<nav class="dock"><a href="#home">الرئيسية</a><a href="#matches">الماتشات</a><a href="#sports">الرياضة</a><a href="#channels">القنوات</a></nav>
 <header class="hero" id="top">
   <div class="orbit" id="orbit" aria-hidden="true"></div>
   <h1><img class="logo" src="logo.png" alt="Where 2 Watch"></h1>
@@ -167,9 +187,9 @@ summary{font-weight:700;cursor:pointer}
   <h2 id="title"></h2>
   <div class="grid" id="out"></div>
   <div class="empty" id="msg"></div>
-  <h2>مواعيد الماتشات</h2>
+  <h2 id="mh">مواعيد الماتشات</h2>
   <div id="matches"></div>
-  <h2>القنوات والترددات</h2>
+  <h2 id="lh">القنوات والترددات</h2>
   <div class="list" id="list"></div>
 <p class="credit">البوسترات من <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 </main>
@@ -198,7 +218,7 @@ function card(p, now){
 }
 function render(){
   const now = Date.now(), q = norm($("q").value);
-  const list = programs.filter(p => p.e > now && (q || inKind(p.c)) && (q ? norm(p.t+" "+(chans[p.c]||{}).name).includes(q) : p.s <= now));
+  const list = programs.filter(p => p.e > now && inView(p.c) && (q || inKind(p.c)) && (q ? norm(p.t+" "+(chans[p.c]||{}).name).includes(q) : p.s <= now));
   $("title").textContent = (q ? "نتيجة البحث" : "شغال دلوقتي") + (demo ? " (بيانات تجريبية)" : "");
   $("out").innerHTML = list.slice(0,80).map(p => card(p,now)).join("");
   $("msg").innerHTML = list.length ? "" : !programs.some(p => p.e > now)
@@ -230,28 +250,16 @@ $("orbit").innerHTML = spots.map(([x,y,z],i) => {
   const inner = typeof m === "string" ? (/\.(mp4|webm)$/i.test(m) ? `<video src="${m}" autoplay muted loop playsinline></video>` : `<img src="${m}" alt="">`) : `<span>${m[0]}</span><b>${m[1]}</b>`;
   return `<div class="float" data-z="${z}" style="left:${x}%;top:${y}%;--z:${z};--d:${-i*1.3}s"><div class="tile" ${typeof m === "string" ? "" : `style="background:linear-gradient(160deg,${m[2]})"`}>${inner}</div></div>`;
 }).join("");
-if(!calm){
-  const floats = document.querySelectorAll(".float"), hero = document.querySelector(".hero");
-  addEventListener("scroll", () => {
-    const y = scrollY;
-    floats.forEach(f => f.style.translate = `0 ${-y*f.dataset.z*.18}px`);
-    hero.style.setProperty("--fade", Math.max(.45, 1 - y/900));
-  }, {passive:true});
-  hero.addEventListener("pointermove", e => {
-    const dx = e.clientX/innerWidth - .5, dy = e.clientY/innerHeight - .5;
-    floats.forEach(f => f.style.transform = `translate(${dx*40*f.dataset.z}px,${dy*40*f.dataset.z}px)`);
-  });
-  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }));
-  const watch = () => document.querySelectorAll("main h2,.ch").forEach(el => { if(!el.classList.contains("in")){ el.classList.add("rv"); io.observe(el); } });
-  new MutationObserver(watch).observe($("list"), {childList:true}); setTimeout(watch);
-}
+
 const KINDS = {"الكل":null,"أفلام":["1128","1130","1132","1259","1289","1148","1217","1323"],"مسلسلات":["1194","1399","1147","1292","1134","1199","1223","1227","1156"]};
 let kind = "الكل";
-KINDS["رياضة"] = []; KINDS["كرتون"] = [];
-function inKind(id){ const c = chans[id]||{}; return kind === "الكل" || c.kind === kind || KINDS[kind].includes(c.site); }
+KINDS["كرتون"] = [];
+let view = "home";
+function inView(id){ const sport = (chans[id]||{}).kind === "رياضة"; return view === "sports" ? sport : !sport; }
+function inKind(id){ const c = chans[id]||{}; return view === "sports" || kind === "الكل" || c.kind === kind || KINDS[kind].includes(c.site); }
 function drawChannels(){
   $("chips").innerHTML = Object.keys(KINDS).map(k => `<button aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join("");
-  $("list").innerHTML = (window.CHANNELS||[]).filter(c => inKind(c.id)).map((c,i) => `<a class="ch" href="#" data-id="${c.id}"><b>${esc(c.name)}</b><small>${c.freq ? "التردد: "+esc(c.freq) : "التردد لسه متضافش"}</small></a>`).join("");
+  $("list").innerHTML = (window.CHANNELS||[]).filter(c => inView(c.id) && inKind(c.id)).map((c,i) => `<a class="ch" href="#" data-id="${c.id}"><b>${esc(c.name)}</b><small>${c.freq ? "التردد: "+esc(c.freq) : "التردد لسه متضافش"}</small></a>`).join("");
 }
 $("chips").onclick = e => { const k = e.target.dataset.k; if(k){ kind = k; drawChannels(); render(); } };
 drawChannels();
@@ -278,7 +286,7 @@ document.addEventListener("pointerdown", e => {
 });
 function search(){
   render();
-  if($("q").value.trim()) scrollTo({top: $("title").getBoundingClientRect().top + scrollY - 100, behavior:"instant"});
+  if($("q").value.trim()) scrollTo({top: view === "home" ? $("title").getBoundingClientRect().top + scrollY - 100 : 0, behavior:"instant"});
   $("title").classList.add("in");
 }
 const logo = u => u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : "";
@@ -290,6 +298,18 @@ function drawMatches(){
 }
 drawMatches(); $("q").addEventListener("input", drawMatches); setInterval(drawMatches, 60000);
 $("q").oninput = search;
+function show(){
+  const h = location.hash.slice(1);
+  view = ["matches","sports","channels"].includes(h) ? h : "home";
+  document.body.dataset.view = view;
+  $("q").value = ""; kind = "الكل";
+  $("q").placeholder = view === "matches" ? "اسم الفريق أو الدوري" : "اسم الفيلم أو المسلسل أو القناة";
+  drawChannels(); render(); drawMatches();
+  document.querySelectorAll(".dock a").forEach(a => a.setAttribute("aria-current", a.hash === "#"+view));
+  scrollTo({top:0, behavior:"instant"});
+}
+addEventListener("hashchange", show); show();
+new IntersectionObserver(([e]) => document.querySelector(".hero").classList.toggle("off", !e.isIntersecting)).observe(document.querySelector(".hero"));
 $("q").onkeydown = e => { if(e.key === "Enter") $("q").blur(); }; render(); setInterval(render, 60000);
 </script>
 </body>

@@ -134,6 +134,71 @@
   "wikipedia": "https://ar.wikipedia.org/wiki/%D8%B3%D9%8A_%D8%A8%D9%8A_%D8%B3%D9%8A_%D8%AF%D8%B1%D8%A7%D9%85%D8%A7",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/CBC_Drama.png/500px-CBC_Drama.png?utm_source=ar.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
  },
+ "DubaiSports1.ae@SD": {
+  "file": "media/logos/DubaiSports1.webp",
+  "commons": "https://commons.wikimedia.org/wiki/File%3ADubai_Sports_logo_2023.png",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Dubai_Sports_logo_2023.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "MBCAction.ae@SD": {
+  "file": "media/logos/MBCAction.webp",
+  "filepage": "https://ar.wikipedia.org/wiki/%D9%85%D9%84%D9%81%3AMBC_Action_Logo.svg",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/MBC_Action_Logo.svg/500px-MBC_Action_Logo.svg.png?utm_source=ar.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "RotanaCinemaEgypt.eg@SD": {
+  "file": "media/logos/RotanaCinemaEgypt.webp",
+  "filepage": "https://ar.wikipedia.org/wiki/%D9%85%D9%84%D9%81%3ARotana_Cinema_Egy.png",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Rotana_Cinema_Egy.png/500px-Rotana_Cinema_Egy.png?utm_source=ar.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "AlNahar.eg@SD": {
+  "file": "media/logos/AlNahar.webp",
+  "filepage": "https://ar.wikipedia.org/wiki/%D9%85%D9%84%D9%81%3A%D9%82%D9%86%D8%A7%D8%A9_%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%B1.png",
+  "image": "https://upload.wikimedia.org/wikipedia/ar/b/be/%D9%82%D9%86%D8%A7%D8%A9_%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%B1.png?utm_source=ar.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "AlNaharDrama.eg@SD": {
+  "file": "media/logos/AlNaharDrama.webp",
+  "filepage": "https://ar.wikipedia.org/wiki/%D9%85%D9%84%D9%81%3A%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%B1_%D8%AF%D8%B1%D8%A7%D9%85%D8%A7.png",
+  "image": "https://upload.wikimedia.org/wikipedia/ar/3/33/%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%B1_%D8%AF%D8%B1%D8%A7%D9%85%D8%A7.png?utm_source=ar.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "beINMovies2Action.qa@SD": {
+  "file": "media/logos/beINMovies2Action.webp",
+  "filepage": "https://ar.wikipedia.org/wiki/%D9%85%D9%84%D9%81%3ABeIN_Movies_standard_logo.png",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/9/9e/BeIN_Movies_standard_logo.png?utm_source=ar.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "SharjahSports.ae@SD": {
+  "file": "media/logos/SharjahSports.webp",
+  "filepage": "https://ar.wikipedia.org/wiki/%D9%85%D9%84%D9%81%3A%D8%A7%D9%84%D8%B4%D8%A7%D8%B1%D9%82%D8%A9_%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9.jpg",
+  "image": "https://upload.wikimedia.org/wikipedia/ar/4/4e/%D8%A7%D9%84%D8%B4%D8%A7%D8%B1%D9%82%D8%A9_%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9.jpg?utm_source=ar.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "beINSports2.qa@MENA": {
+  "file": "media/logos/beINSports2.webp",
+  "filepage": "https://en.wikipedia.org/wiki/File%3ABeIN_Sports_2_logo.svg",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/BeIN_Sports_2_logo.svg/500px-BeIN_Sports_2_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "beINSports3.qa@MENA": {
+  "file": "media/logos/beINSports3.webp",
+  "filepage": "https://en.wikipedia.org/wiki/File%3ABeIN_Sports_3_logo.svg",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/BeIN_Sports_3_logo.svg/500px-BeIN_Sports_3_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "beINSports4.qa@MENA": {
+  "file": "media/logos/beINSports4.webp",
+  "filepage": "https://en.wikipedia.org/wiki/File%3ABeIN_Sports_4_logo.svg",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/BeIN_Sports_4_logo.svg/500px-BeIN_Sports_4_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "beINSports5.qa@MENA": {
+  "file": "media/logos/beINSports5.webp",
+  "filepage": "https://en.wikipedia.org/wiki/File%3ABeIN_Sports_5_logo.svg",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/BeIN_Sports_5_logo.svg/500px-BeIN_Sports_5_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "beINSports6.qa@MENA": {
+  "file": "media/logos/beINSports6.webp",
+  "filepage": "https://en.wikipedia.org/wiki/File%3ABeIN_Sports_6_logo.svg",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/BeIN_Sports_6_logo.svg/500px-BeIN_Sports_6_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "beINSports7.qa@MENA": {
+  "file": "media/logos/beINSports7.webp",
+  "filepage": "https://en.wikipedia.org/wiki/File%3ABeIN_Sports_7_logo.svg",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/BeIN_Sports_7_logo.svg/500px-BeIN_Sports_7_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
  "SadaElbalad.eg@SD": {
   "file": "media/logos/SadaElbalad.webp",
   "wikipedia": "https://ar.wikipedia.org/wiki/%D8%B5%D8%AF%D9%89_%D8%A7%D9%84%D8%A8%D9%84%D8%AF",

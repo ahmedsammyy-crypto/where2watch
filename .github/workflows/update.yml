@@ -408,8 +408,9 @@ jobs:
           git add data.js
           if [ -f posters.json ]; then git add posters.json; fi
           if [ -f media/eg-cup.json ]; then git add media/eg-cup.json; fi
+          if [ -f media/eg-matches.json ]; then git add media/eg-matches.json; fi
           if git diff --cached --quiet; then
-            echo "no change in data.js"
+            echo "no changes to commit"
             exit 0
           fi
           git commit -m "تحديث جدول القنوات [skip ci]"

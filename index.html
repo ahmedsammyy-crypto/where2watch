@@ -255,6 +255,15 @@ ul.ev li.rc{border-inline-start:3px solid #d33}
 table.st.info td:first-child{opacity:.6;width:6em}
 .msec{margin:1.4em 0 .5em;font-size:13px;letter-spacing:.06em;opacity:.6}
 .msec:first-child{margin-top:.2em}
+
+#missed{margin-top:1.6em}
+#missed .grid{margin-top:.6em}
+.wk{margin-top:1em;border-top:1px solid rgba(255,255,255,.08);padding-top:.7em}
+.wk summary{cursor:pointer;font-size:13px;opacity:.75;padding:.4em 0}
+.wkd h4{margin:.8em 0 .3em;font-size:12.5px;opacity:.6}
+.wkd ul{list-style:none;margin:0;padding:0;display:grid;gap:.15em;font-size:12.5px}
+.wkd li{display:flex;gap:.6em;padding:.15em .4em;border-radius:6px;background:rgba(255,255,255,.03)}
+.wkd li time{opacity:.6;min-width:4.5em;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -273,6 +282,7 @@ table.st.info td:first-child{opacity:.6;width:6em}
   <h2 id="title"></h2>
   <p id="status" class="statusline"></p>
   <div class="grid" id="out"></div>
+  <div id="missed"></div>
   <div class="empty" id="msg"></div>
   <h2 id="mh">مواعيد الماتشات</h2>
   <div id="matches"></div>
@@ -355,6 +365,11 @@ function render(){
   }
   $("title").textContent = (q ? "نتيجة البحث" : upcoming ? "اللي جاي" : "شغال دلوقتي") + (demo ? " (بيانات تجريبية)" : "");
   $("out").innerHTML = list.slice(0,80).map(p => card(p,now)).join("");
+  // «فاتني إيه»: برامج بدأت وخلصت في آخر ٣ ساعات
+  const missed = q ? [] : programs.filter(p => inView(p.c) && inKind(p.c) && p.e <= now && p.e > now - 3 * 36e5).sort((a,b) => b.s - a.s).slice(0, 24);
+  $("missed").innerHTML = missed.length
+    ? `<h3 class="msec">فاتني إيه — آخر ٣ ساعات (${missed.length})</h3><div class="grid">${missed.map(p => card(p, now)).join("")}</div>`
+    : "";
   const liveN = programs.filter(p => p.s <= now && now < p.e && inView(p.c)).length;
   const soon = programs.filter(p => p.s > now && inView(p.c)).length;
   $("status").textContent = q ? "" : liveN
@@ -439,6 +454,16 @@ function openDay(id){
         : (c.site && String(c.site).match(/^\d+$/)
             ? `<li class="empty-sch">مفيش جدول متاح للقناة دي — المصدر مش بينشر مواعيدها. <a href="https://elcinema.com/tvguide/${c.site}" target="_blank" rel="noopener">شوفه في السينما.كوم</a></li>`
             : `<li class="empty-sch">مفيش جدول متاح للقناة دي — مصدر الجدول مش بينشر مواعيدها.</li>`)));
+  // جدول الأسبوع: كل الأيام الجاية اللي عندنا ليها بيانات
+  const week = {};
+  for(const p of programs){
+    if(p.c !== id || p.e <= now) continue;
+    const d = day(p.s);
+    (week[d] = week[d] || []).push(p);
+  }
+  const days = Object.keys(week).sort();
+  const wk = days.length ? `<details class="wk"><summary>جدول الأسبوع (${days.length} يوم)</summary>${days.map(d => `<div class="wkd"><h4>${new Date(d+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"numeric"})}</h4><ul>${week[d].sort((a,b)=>a.s-b.s).map(p => `<li><time>${hour(p.s)}</time><span>${esc(p.t)}</span></li>`).join("")}</ul></div>`).join("")}</details>` : "";
+  $("dlist").innerHTML += wk;
   $("day").showModal();
   const n = $("dlist").querySelector(".now"); if(n) n.scrollIntoView({block:"center"});
 }

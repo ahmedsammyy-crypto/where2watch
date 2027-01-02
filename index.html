@@ -324,6 +324,20 @@ dialog#day header,dialog#late header,dialog#skin header{background:none}
 .form i.w{background:#1f8a4c}.form i.d{background:#6b7280}.form i.l{background:#b91c1c}
 .form em{font-style:normal;font-variant-numeric:tabular-nums}
 .form small{opacity:.5;font-variant-numeric:tabular-nums}
+
+.pitch{position:relative;background:linear-gradient(180deg,#12351f,#0d2a19 50%,#12351f);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 10px 12px;margin:.2em 0 .6em;overflow:hidden}
+.pitch:before{content:"";position:absolute;left:8px;right:8px;top:50%;border-top:1px solid rgba(255,255,255,.18)}
+.pitch:after{content:"";position:absolute;left:50%;top:50%;width:74px;height:74px;translate:-50% -50%;border:1px solid rgba(255,255,255,.16);border-radius:50%}
+.pname{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;opacity:.85;position:relative;z-index:2}
+.pname small{opacity:.6;font-variant-numeric:tabular-nums}
+.pname.top{margin-bottom:.5em}.pname.bot{margin-top:.5em}
+.half{display:flex;flex-direction:column;gap:.55em;position:relative;z-index:2}
+.half.away{padding-bottom:.5em}.half.home{padding-top:.5em}
+.prow{display:flex;justify-content:space-around;gap:.3em}
+.pl{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;flex:1}
+.pl b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.92);color:#111;font-size:11.5px;font-weight:700;box-shadow:0 2px 6px #0006}
+.pl i{font-style:normal;font-size:10px;line-height:1.15;text-align:center;color:#e9e9ee;text-shadow:0 1px 3px #000a;max-width:6.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.lu{margin-top:.5em}details.lu summary{cursor:pointer;font-size:12.5px;opacity:.7;padding:.3em 0}
 </style>
 <script>try{document.documentElement.dataset.skin=localStorage.getItem("skin")||""}catch(e){}</script>
 <script>
@@ -597,6 +611,41 @@ function evRow(e){
   return `<li class="${cls}"><b>${esc(min)}</b> ${esc(who)}${who ? " — " : ""}<span>${esc(t)}</span></li>`;
 }
 
+
+function shortName(n){
+  const parts=(n||"").trim().split(/\s+/);
+  if(parts.length<2) return n||"";
+  return parts.slice(-1)[0];
+}
+function pitchRows(team){
+  const starters=(team.roster||[]).filter(p=>p.starter);
+  const form=(team.formation||"").trim();
+  const lines=form.split("-").map(x=>parseInt(x,10)).filter(n=>n>0);
+  if(starters.length<11 || !lines.length || lines.reduce((a,b)=>a+b,0)!==10) return null;
+  const gk=starters.find(p=>String(p.formationPlace)==="1");
+  if(!gk) return null;
+  const rest=starters.filter(p=>p!==gk).sort((a,b)=>Number(a.formationPlace||99)-Number(b.formationPlace||99));
+  if(rest.length<10) return null;
+  const rows=[]; let i=0;
+  for(const n of lines){ rows.push(rest.slice(i,i+n)); i+=n; }
+  return {gk, rows, form};
+}
+function playerChip(p){
+  return `<span class="pl"><b>${esc(String(p.jersey||""))}</b><i>${esc(shortName((p.athlete||{}).displayName||""))}</i></span>`;
+}
+function pitchHtml(home, away){
+  const H=pitchRows(home), A=pitchRows(away);
+  if(!H || !A) return null;
+  const rowHtml = arr => `<div class="prow">${arr.map(playerChip).join("")}</div>`;
+  const awayHalf = [...A.rows].reverse().map(rowHtml).join("") + rowHtml([A.gk]);
+  const homeHalf = rowHtml([H.gk]) + H.rows.map(rowHtml).join("");
+  return `<div class="pitch">
+    <div class="pname top"><bdi>${esc(away.team.displayName)}</bdi><small>${esc(A.form)}</small></div>
+    <div class="half away">${awayHalf}</div>
+    <div class="half home">${homeHalf}</div>
+    <div class="pname bot"><bdi>${esc(home.team.displayName)}</bdi><small>${esc(H.form)}</small></div>
+  </div>`;
+}
 function renderTabs(tabs){
   const bar = tabs.map((t,i) => `<button class="tb${i===0?" on":""}" data-t="${i}">${esc(t.label)}</button>`).join("");
   const panes = tabs.map((t,i) => `<div class="tp${i===0?" on":""}" data-p="${i}">${t.html}</div>`).join("");
@@ -703,7 +752,9 @@ async function openMatch(id){
     const rs = (d.rosters||[]).filter(t => (t.roster||[]).some(p => p.starter));
     if(rs.length === 2){
       const xi = t => (t.roster||[]).filter(p => p.starter).map(p => `<li><b>${esc(p.jersey || "")}</b> ${esc((p.athlete||{}).displayName || "")}</li>`).join("");
-      lineup = `<div class="xi"><div><h4>${esc(rs[0].team.displayName)}</h4><ul>${xi(rs[0])}</ul></div><div><h4>${esc(rs[1].team.displayName)}</h4><ul>${xi(rs[1])}</ul></div></div>`;
+      const lists = `<div class="xi"><div><h4>${esc(rs[0].team.displayName)}</h4><ul>${xi(rs[0])}</ul></div><div><h4>${esc(rs[1].team.displayName)}</h4><ul>${xi(rs[1])}</ul></div></div>`;
+      const pitch = pitchHtml(rs[0], rs[1]);
+      lineup = (pitch || "") + `<details class="lu"${pitch ? "" : " open"}><summary>قايمة اللاعبين</summary>${lists}</details>`;
     }
     if(!lineup) lineup = '<p class="empty">التشكيل مش منشور للماتش دا.</p>';
     const gi = d.gameInfo || {};

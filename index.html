@@ -171,10 +171,19 @@ summary{font-weight:700;cursor:pointer}
 .m .kick .kday{font-size:12.5px;opacity:.75;color:var(--txt)}
 .m .kick .ktime{font-size:16px;font-weight:800;color:#fff;letter-spacing:.01em}
 .m .kick.soon .ktime{background:linear-gradient(180deg,#ffffff2b,#ffffff0d);border:1px solid #ffffff3d;border-radius:999px;padding:1px 12px;box-shadow:0 2px 8px #0004}
+.dbar{display:flex;align-items:center;gap:8px;direction:ltr;margin:.5em 0 .3em}
+.dbar button{margin:0}
+.dbar .nav{flex:0 0 auto;width:48px;height:48px;padding:0;display:grid;place-items:center;font-size:22px;font-weight:800;line-height:1}
+.dbar .dlab{flex:1 1 auto;min-width:0;direction:rtl;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 10px;line-height:1.35}
+.dbar .dlab b{font-size:15px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbar .dlab small{font-size:11.5px;opacity:.72}
+.lg{margin:0 0 .7em}
+.lgname{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14.5px;margin:1em 0 .1em;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.lgname small{font-size:12px;font-weight:600;opacity:.6}
 .dock a{padding:10px 9px}
 .team{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.team img{width:44px;height:44px;object-fit:contain}
 /* views */
-body:not([data-view=home]) .hero,body:not([data-view=matches]):not([data-view=sports]) #matches,body:not([data-view=matches]):not([data-view=sports]) #mh{display:none}
+body:not([data-view=home]) .hero,body:not([data-view=matches]):not([data-view=sports]) #matches,body:not([data-view=matches]):not([data-view=sports]) #mh,body:not([data-view=matches]):not([data-view=sports]) #dbar{display:none}
 body:not([data-view=channels]) #list,body:not([data-view=channels]) #lh{display:none}
 body[data-view=matches] :is(#chips,#title,#out,#msg),body[data-view=channels] :is(#title,#out,#msg),body[data-view=sports] :is(#chips,#title,#out,#msg){display:none}
 .dock a[aria-current=true]{background:var(--a1)}
@@ -380,6 +389,11 @@ addEventListener("pageshow",e=>{if(e.persisted){home();location.reload()}});
   <div class="grid" id="out"></div>
     <div class="empty" id="msg"></div>
   <h2 id="mh">مواعيد الماتشات</h2>
+  <div class="dbar" id="dbar">
+    <button class="nav" id="dprev" aria-label="اليوم اللي قبله">‹</button>
+    <button class="dlab" id="dtoday" aria-label="ارجع للنهاردة"><b id="mdName"></b><small id="mdSub"></small></button>
+    <button class="nav" id="dnext" aria-label="اليوم اللي بعده">›</button>
+  </div>
   <div id="matches"></div>
   <h2 id="lh">القنوات والترددات</h2>
   <div class="list" id="list"></div>
@@ -805,31 +819,55 @@ function matchRow(m){
   const can = m.id && SLUGS[m.l];
   const live = m.live ? String(m.live).replace(/[^0-9+]/g, "") : "";
   const dt = new Date(m.s);
-  const kday = dt.toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"numeric"});
   const ktime = dt.toLocaleString("ar-EG",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit"});
-  return `<div class="m" ${can ? `data-m="${esc(m.id)}"` : ""}><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${live ? `<em class="live">دقيقة ${esc(live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small class="kick${m.score ? "" : " soon"}"><span class="kday">${esc(kday)}</span><b class="ktime">${esc(ktime)}</b></small></div>`;
+  return `<div class="m" ${can ? `data-m="${esc(m.id)}"` : ""}><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${live ? `<em class="live">دقيقة ${esc(live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small class="kick${m.score ? "" : " soon"}"><b class="ktime">${esc(ktime)}</b></small></div>`;
 }
-function groupByLeague(list, q, force){
-  const names = (window.TV||{}).leagues || [...new Set(list.map(m => m.l))];
-  return names.map(l => {
-    const sub = list.filter(m => m.l === l).slice(0, 40);
-    if(!sub.length) return "";
-    const open = force || q || opened.has(l);
-    return `<details data-l="${esc(l)}" ${open?"open":""}><summary>${esc(l)} (${sub.length})</summary>${q ? "" : drawTable(l) + drawScorers(l)}${sub.map(matchRow).join("")}</details>`;
-  }).join("");
+// شريط التاريخ: شمال = اليوم اللي قبله، يمين = اليوم اللي بعده
+let mDay = day(Date.now()), mToday = mDay;
+function shiftDay(k, n){
+  const [y, m, d] = k.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d));
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+}
+function dayLong(k){
+  const [y, m, d] = k.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d, 10)).toLocaleDateString("ar-EG", {timeZone:"UTC", weekday:"long", day:"numeric", month:"long", year:"numeric"});
+}
+function dayRel(k){
+  const t = day(Date.now());
+  if(k === t) return "النهاردة";
+  if(k === shiftDay(t, 1)) return "بكرة";
+  if(k === shiftDay(t, -1)) return "امبارح";
+  return "";
 }
 function drawMatches(){
-  const q = norm($("q").value), now = Date.now(), today = day(now);
-  const all = ((window.TV||{}).matches||[]).filter(m => norm(m.h+" "+m.a+" "+m.l).includes(q));
-  const isToday = m => day(m.s) === today;
-  const todayM = all.filter(m => isToday(m)).sort((a,b) => a.s - b.s);
-  const next   = all.filter(m => m.s > now && !isToday(m)).sort((a,b) => a.s - b.s).slice(0, 60);
-  const done   = all.filter(m => m.s < now && !isToday(m)).sort((a,b) => b.s - a.s).slice(0, 60);
-  const part = (title, list, force) => list.length ? `<h3 class="msec">${title} (${list.length})</h3>${groupByLeague(list, q, force)}` : "";
-  const html = part("ماتشات النهارده", todayM, true) + part("الجاي", next) + part("النتايج", done);
-  $("matches").innerHTML = html || '<p class="empty">مفيش ماتشات متاحة دلوقتي.</p>';
+  const q = norm($("q").value);
+  const all = ((window.TV||{}).matches||[]).filter(m => norm(m.h + " " + m.a + " " + m.l).includes(q));
+  const list = all.filter(m => day(m.s) === mDay).sort((a, b) => a.s - b.s);
+  const rel = dayRel(mDay);
+  $("mdName").textContent = dayLong(mDay);
+  $("mdSub").textContent = (rel ? rel + " · " : "") + (list.length ? list.length + " ماتش" : "مفيش ماتشات");
+  if(!list.length){
+    $("matches").innerHTML = '<p class="empty">مفيش ماتشات في اليوم ده. جرّب سهم تاني فوق.</p>';
+    return;
+  }
+  const byL = new Map();
+  for(const m of list){
+    if(!byL.has(m.l)) byL.set(m.l, []);
+    byL.get(m.l).push(m);
+  }
+  let html = "";
+  for(const [l, ms] of byL){
+    html += `<section class="lg"><h3 class="lgname"><bdi>${esc(l)}</bdi><small>${ms.length}</small></h3>${ms.map(matchRow).join("")}${q ? "" : drawTable(l) + drawScorers(l)}</section>`;
+  }
+  $("matches").innerHTML = html;
 }
-drawMatches(); $("q").addEventListener("input", drawMatches); setInterval(drawMatches, 60000);
+$("dprev").onclick = () => { mDay = shiftDay(mDay, -1); drawMatches(); };
+$("dnext").onclick = () => { mDay = shiftDay(mDay, 1); drawMatches(); };
+$("dtoday").onclick = () => { mDay = day(Date.now()); drawMatches(); };
+drawMatches(); $("q").addEventListener("input", drawMatches);
+setInterval(() => { const t = day(Date.now()); if(mDay === mToday) mDay = t; mToday = t; drawMatches(); }, 60000);
 // كاس مصر: بيانات من في الجول (media/eg-cup.json)
 fetch("media/eg-cup.json?v=4",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   const T = window.TV || (window.TV = {});

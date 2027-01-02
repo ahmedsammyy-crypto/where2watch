@@ -191,7 +191,8 @@ input,input:focus{background:#221517;transform:none}
 body:not([data-view=home]) main{padding-top:8px}
 .live{display:block;font-style:normal;font-size:12px;color:#fff;background:#e10600;border-radius:99px;padding:0 8px;margin-top:4px}
 /* v3: زرار تثبيت التطبيق */
-#install{position:fixed;bottom:74px;left:50%;translate:-50% 0;z-index:6;min-height:40px;padding:0 20px;border-radius:999px;font-size:14px;background:linear-gradient(135deg,#ff2a1f,#b80500);box-shadow:0 6px 20px #000a,0 0 0 1px #ffffff2e}
+#install{position:fixed;bottom:58px;left:0;right:0;z-index:5;min-height:46px;padding:0 16px;border-radius:0;font-size:14px;background:linear-gradient(180deg,#c10a02,#8c0400);box-shadow:0 -6px 18px #000a;border-top:1px solid #ffffff26}
+body.has-install main{padding-bottom:118px}
 #refresh{position:fixed;top:10px;inset-inline-start:10px;z-index:7;min-height:34px;padding:0 14px;font-size:13px;border-radius:999px;background:#000000a6;border:1px solid #ffffff33;box-shadow:0 4px 14px #0008;backdrop-filter:blur(8px)}
 #refresh[hidden]{display:none}
 #refresh.spin svg{animation:spin .7s linear infinite}
@@ -226,8 +227,9 @@ dialog header button:hover{background:#ffffff2e;filter:none}
 .plmeta small{color:var(--mute)}
 .ch small{color:#ffffffc4;line-height:1.35}
 #dlist .empty-sch{color:var(--mute);padding:14px 4px}
-.poster.none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:repeating-linear-gradient(135deg,#1c1c21 0 7px,#17171a 7px 14px);border:1px solid #ffffff14;color:#8d8d97;font:600 20px 'El Messiri',sans-serif;line-height:1;text-align:center;padding:4px}
-.poster.none svg{width:17px;height:17px;opacity:.5;flex:none}
+.poster.none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(160deg,#2a2a33,#17171b);border:1px solid #ffffff2e;color:#cfcfd8;font:600 22px 'El Messiri',sans-serif;line-height:1;text-align:center;padding:6px}
+.poster.none svg{width:22px;height:22px;opacity:.75;flex:none}
+.poster.none b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffffff1a;font-size:15px}
 .poster.none b{font-weight:600;color:#adadb8}
 .poster.vs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(160deg,#202027,#101014);border:1px solid #ffffff14;border-radius:12px}
 .poster.vs img{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 4px #0008)}
@@ -264,6 +266,9 @@ table.st.info td:first-child{opacity:.6;width:6em}
 .wkd ul{list-style:none;margin:0;padding:0;display:grid;gap:.15em;font-size:12.5px}
 .wkd li{display:flex;gap:.6em;padding:.15em .4em;border-radius:6px;background:rgba(255,255,255,.03)}
 .wkd li time{opacity:.6;min-width:4.5em;font-variant-numeric:tabular-nums}
+
+.shbtn{display:inline-grid;place-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:#1f8a4c;color:#fff;font-size:12.5px;text-decoration:none;margin-inline-end:.5em}
+.shbtn:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -291,7 +296,7 @@ table.st.info td:first-child{opacity:.6;width:6em}
 <p class="credit">البوسترات من <a href="https://elcinema.com" target="_blank" rel="noopener">السينما.كوم</a> و<a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. الترددات من <a href="https://nilesat.org/channels/" target="_blank" rel="noopener">شركة نايل سات</a> و<a href="https://en.kingofsat.net" target="_blank" rel="noopener">KingOfSat</a>.</p>
 </main>
 <dialog id="stats" aria-labelledby="sname"><header><h2 id="sname"></h2><button id="sclose">قفل</button></header><div id="sbody"></div></dialog>
-<dialog id="day" aria-labelledby="dname"><header><h2 id="dname"></h2><button id="close">قفل</button></header><p id="dinfo"></p><ol id="dlist"></ol></dialog>
+<dialog id="day" aria-labelledby="dname"><header><h2 id="dname"></h2><a id="shareCh" class="shbtn" target="_blank" rel="noopener" title="شارك على واتساب">مشاركة</a><button id="close">قفل</button></header><p id="dinfo"></p><ol id="dlist"></ol></dialog>
 <script src="channels.js?v=3"></script>
 <script src="data.js?v=3"></script>
 <script>
@@ -445,6 +450,11 @@ function openDay(id){
     if(nxt.length){ list = nxt.slice(0,30); note = "مفيش برامج النهارده على القناة دي — دي أقرب البرامج الجاية:"; }
   }
   $("dname").textContent = c.name;
+  const liveNow = programs.find(p => p.c === id && p.s <= now && now < p.e);
+  const shareTxt = liveNow
+    ? `${c.name} شغال دلوقتي: ${liveNow.t}\nالتردد: ${freqLabel(c)}\nمن Where 2 Watch`
+    : `جدول ${c.name} النهارده\nالتردد: ${freqLabel(c)}\nمن Where 2 Watch`;
+  $("shareCh").href = "https://wa.me/?text=" + encodeURIComponent(shareTxt + "\n" + location.origin + location.pathname + "#channels");
   $("dinfo").innerHTML = `التردد: ${freqLabel(c)}${demo ? " | بيانات تجريبية مش حقيقية" : ""}`;
   const head = note ? `<li class="empty-sch">${note}</li>` : "";
   $("dlist").innerHTML = head + (list.length
@@ -693,8 +703,8 @@ $("q").onkeydown = e => { if(e.key === "Enter") $("q").blur(); }; render(); setI
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 let installEvt = null;
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if(!standalone()) $("install").hidden = false; });
-addEventListener("appinstalled", () => { installEvt = null; $("install").hidden = true; });
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if(!standalone()){ $("install").hidden = false; document.body.classList.add("has-install"); } });
+addEventListener("appinstalled", () => { installEvt = null; $("install").hidden = true; document.body.classList.remove("has-install"); });
 $("install").onclick = async () => {
   if(installEvt){ installEvt.prompt(); try{ await installEvt.userChoice; }catch(_){} installEvt = null; $("install").hidden = true; return; }
   alert("من كروم على الأندرويد: زرار القائمة (⋮) ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\nمن سفاري على الآيفون: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».");

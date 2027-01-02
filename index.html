@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://ahmedsammyy-crypto.github.io/where2watch/logo.png">
 <meta name="apple-mobile-web-app-title" content="Where 2 Watch">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#e10600">
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -86,35 +86,35 @@ dialog p,dialog a{color:var(--mute)}
 #dlist time{color:var(--hot);min-width:84px}
 #dlist li.past{opacity:.45}
 #dlist li.now{background:var(--card);border:1px solid var(--hot);border-radius:14px}
-:root{--bg:#0b0b0c;--card:#17171a;--line:#33333a;--txt:#fff;--mute:#a9a9b0;--hot:#ff2a1f}
-.hero,.hero{background:#fff;height:auto;min-height:0;justify-content:center;padding:8px 0 16px;box-shadow:0 14px 44px #e1060055;border-bottom:6px solid #e10600}
-.hero::after{background:linear-gradient(105deg,transparent 42%,#e1060022 50%,transparent 58%)}
+:root{--bg:#0b0b0c;--card:#17171a;--line:#33333a;--txt:#fff;--mute:#a9a9b0;--hot:var(--a2)}
+.hero,.hero{background:#fff;height:auto;min-height:0;justify-content:center;padding:8px 0 16px;box-shadow:0 14px 44px color-mix(in srgb,var(--a1) 33%,transparent);border-bottom:6px solid var(--a1)}
+.hero::after{background:linear-gradient(105deg,transparent 42%,color-mix(in srgb,var(--a1) 13%,transparent) 50%,transparent 58%)}
 .hero h1{margin:0;padding:0;background:none;animation:none;filter:none;line-height:0}
 .logo{width:min(560px,100vw - 120px);height:auto;mix-blend-mode:normal}
 .hero p{position:static;color:#111;font-weight:700;padding:0 60px;margin-top:6px}
 .side{background:#111;border-color:#ffffff55;opacity:1}
-input{background:linear-gradient(#17171a,#17171a) padding-box,linear-gradient(90deg,#e10600,#fff,#e10600) border-box;box-shadow:0 8px 28px #e1060033}
-.chips button[aria-pressed=true]{background:#e10600;color:#fff}
-.ch{background:linear-gradient(150deg,#8d0b06,#1a0504);border:1px solid #ff2a1f55}
+input{background:linear-gradient(#17171a,#17171a) padding-box,linear-gradient(90deg,var(--a1),#fff,var(--a1)) border-box;box-shadow:0 8px 28px color-mix(in srgb,var(--a1) 20%,transparent)}
+.chips button[aria-pressed=true]{background:var(--a1);color:#fff}
+.ch{background:linear-gradient(150deg,var(--a3),var(--ad));border:1px solid color-mix(in srgb,var(--a2) 33%,transparent)}
 .ch:nth-child(even){background:linear-gradient(150deg,#26262b,#0f0f11)}
-button{background:#e10600;color:#fff}
-dialog header button{background:#e10600}
+button{background:var(--a1);color:#fff}
+dialog header button{background:var(--a1)}
 .c{display:flex;gap:14px}.info{flex:1;min-width:0}
 .poster{width:78px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;flex:none;align-self:flex-start}
-.poster.none{display:grid;place-items:center;font:400 34px 'El Messiri',sans-serif;color:#fff;background:linear-gradient(160deg,#e10600,#140202)}
+.poster.none{display:grid;place-items:center;font:400 34px 'El Messiri',sans-serif;color:#fff;background:linear-gradient(160deg,var(--a1),var(--ad))}
 #dlist li{align-items:center}#dlist .poster{width:42px;align-self:center;border-radius:8px}#dlist .none{font-size:20px}
 .credit{color:var(--mute);font-size:12px;margin-top:32px}.credit a{color:inherit}
-button,.c a[data-id]{font-weight:700;border:0;border-radius:6px 18px 6px 18px;background:linear-gradient(135deg,#ff2a1f,#b00500);color:#fff;box-shadow:0 5px 0 #5c0200,0 10px 18px #e1060044;transition:transform .12s,box-shadow .12s}
-button:active,.c a[data-id]:active{transform:translateY(5px);box-shadow:0 0 0 #5c0200}
+button,.c a[data-id]{font-weight:700;border:0;border-radius:6px 18px 6px 18px;background:linear-gradient(135deg,var(--a2),var(--a3));color:#fff;box-shadow:0 5px 0 var(--ad),0 10px 18px color-mix(in srgb,var(--a1) 27%,transparent);transition:transform .12s,box-shadow .12s}
+button:active,.c a[data-id]:active{transform:translateY(5px);box-shadow:0 0 0 var(--ad)}
 button:focus-visible,.c a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .c a[data-id]{display:inline-block;padding:8px 18px;margin:12px 0 4px;text-decoration:none;font-size:15px}
 .chips{padding:6px 2px 12px;gap:12px}
 .chips button{padding:10px 26px;background:#1d1d21;box-shadow:0 5px 0 #000,inset 0 0 0 1px #ffffff26}
-.chips button[aria-pressed=true]{background:linear-gradient(135deg,#ff2a1f,#b00500);box-shadow:0 5px 0 #5c0200,0 10px 18px #e1060055}
-body{background:radial-gradient(circle at 10% 30%,#e1060040,transparent 40%),radial-gradient(circle at 90% 65%,#ff5a3c2e,transparent 45%),radial-gradient(circle at 20% 90%,#8a000050,transparent 40%),var(--bg) fixed}
+.chips button[aria-pressed=true]{background:linear-gradient(135deg,var(--a2),var(--a3));box-shadow:0 5px 0 var(--ad),0 10px 18px color-mix(in srgb,var(--a1) 33%,transparent)}
+body{background:radial-gradient(circle at 10% 30%,color-mix(in srgb,var(--a1) 25%,transparent),transparent 40%),radial-gradient(circle at 90% 65%,color-mix(in srgb,var(--a2) 18%,transparent),transparent 45%),radial-gradient(circle at 20% 90%,color-mix(in srgb,var(--a3) 31%,transparent),transparent 40%),var(--bg) fixed}
 .bar{background:none}
 button,.c a[data-id],.chips button,.chips button[aria-pressed=true]{position:relative;overflow:hidden;border-radius:999px;border:1px solid #ffffff40;color:#fff;background:linear-gradient(180deg,#ffffff2e,#ffffff0a);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 1px #ffffff80,inset 0 -6px 12px #ffffff14,0 8px 24px #0006;transition:transform .45s cubic-bezier(.34,1.8,.5,1),background .3s,box-shadow .3s}
-.c a[data-id],button:not([data-k]),.chips button[aria-pressed=true]{background:linear-gradient(180deg,#ff6a5fcc,#e10600aa)}
+.c a[data-id],button:not([data-k]),.chips button[aria-pressed=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--a2) 80%,transparent),color-mix(in srgb,var(--a1) 67%,transparent))}
 button:active,.c a[data-id]:active,.chips button:active{transform:scale(.92);box-shadow:inset 0 1px 1px #ffffff80,0 3px 10px #0006}
 .rip{position:absolute;border-radius:50%;background:#ffffff70;pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:rip .6s ease-out forwards}
 @keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
@@ -129,11 +129,11 @@ dialog[open]{animation:pop .5s cubic-bezier(.34,1.4,.5,1)}
 @keyframes pop{from{opacity:0;transform:translateY(60px) scale(.94)}}
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){dialog[open],.rip{animation:none}button,.c,.ch,input{transition:none}}
-.hero,.hero{background:radial-gradient(ellipse at 50% 45%,#4a0503,#12090a 45%,var(--bg) 75%);border:0;box-shadow:none;border-radius:0;height:92vh;min-height:560px;justify-content:center}
+.hero,.hero{background:radial-gradient(ellipse at 50% 45%,var(--ad),var(--ad) 45%,var(--bg) 75%);border:0;box-shadow:none;border-radius:0;height:92vh;min-height:560px;justify-content:center}
 .hero::after{display:none}
 .hero h1,.hero p{opacity:var(--fade,1);z-index:2}
 .hero h1{transform:scale(calc(.85 + var(--fade,1)*.15))}
-.logo{width:min(420px,74vw);filter:drop-shadow(0 20px 40px #e1060066);animation:bob 6s ease-in-out infinite}
+.logo{width:min(420px,74vw);filter:drop-shadow(0 20px 40px color-mix(in srgb,var(--a1) 40%,transparent));animation:bob 6s ease-in-out infinite}
 @keyframes bob{50%{translate:0 -10px}}
 .hero p,.hero p{color:#fff;margin-top:18px}
 .orbit{position:absolute;inset:0}
@@ -144,7 +144,7 @@ html{scroll-behavior:smooth}
 @media(max-width:600px){.float .tile b{display:none}.float .tile span{width:60%}}
 .dock{position:fixed;bottom:16px;left:50%;translate:-50% 0;z-index:5;display:flex;gap:4px;padding:6px;border-radius:999px;white-space:nowrap;background:#ffffff1c;border:1px solid #ffffff40;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 1px #ffffff66,0 12px 30px #0008}
 .dock a{font-size:13px;color:#fff;text-decoration:none;font-weight:700;padding:10px 13px;border-radius:999px}
-.dock a:active{background:#e10600}
+.dock a:active{background:var(--a1)}
 main{padding-bottom:110px}
 #chips,#list{scroll-margin-top:90px}
 .rv{opacity:0;translate:0 40px;transition:opacity .7s,translate .7s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.34,1.8,.5,1)}
@@ -172,27 +172,26 @@ summary{font-weight:700;cursor:pointer}
 /* views */
 body:not([data-view=home]) .hero,body:not([data-view=matches]):not([data-view=sports]) #matches,body:not([data-view=matches]):not([data-view=sports]) #mh{display:none}
 body:not([data-view=channels]) #list,body:not([data-view=channels]) #lh{display:none}
-body:not([data-view=home]) :is(#missed,#title,#status){display:none}
 body[data-view=matches] :is(#chips,#title,#out,#msg),body[data-view=channels] :is(#title,#out,#msg),body[data-view=sports] :is(#chips,#title,#out,#msg){display:none}
-.dock a[aria-current=true]{background:#e10600}
+.dock a[aria-current=true]{background:var(--a1)}
 .chips{flex-wrap:wrap;justify-content:center;overflow:visible}
 .chips{gap:8px}
 .chips button{flex:0 0 auto;padding:7px 14px;font-size:15px;text-align:center;line-height:1.6}
 /* smooth scrolling on phones */
 html{scroll-behavior:auto}
-body{background:radial-gradient(circle at 50% 0,#3a0503,transparent 60%) var(--bg);background-repeat:no-repeat}
+body{background:radial-gradient(circle at 50% 0,var(--ad),transparent 60%) var(--bg);background-repeat:no-repeat}
 button,.c a[data-id],.chips button,input,input:focus,dialog{-webkit-backdrop-filter:none;backdrop-filter:none}
-input,input:focus{background:#221517;transform:none}
+input,input:focus{background:var(--card);transform:none}
 .c,.ch,.ch:nth-child(even){box-shadow:inset 0 1px 1px #ffffff22}
-.c{animation:none;background:#1e1416}
+.c{animation:none;background:var(--card)}
 .logo{filter:none;animation:none}
 .hero h1{transform:none;opacity:1}.hero p{opacity:1}
 .hero.off .float .tile{animation-play-state:paused}
 .float .tile{box-shadow:0 8px 16px #0008}
 body:not([data-view=home]) main{padding-top:8px}
-.live{display:block;font-style:normal;font-size:12px;color:#fff;background:#e10600;border-radius:99px;padding:0 8px;margin-top:4px}
+.live{display:block;font-style:normal;font-size:12px;color:#fff;background:var(--a1);border-radius:99px;padding:0 8px;margin-top:4px}
 /* v3: زرار تثبيت التطبيق */
-#install{position:fixed;bottom:58px;left:0;right:0;z-index:5;min-height:46px;padding:0 16px;border-radius:0;font-size:14px;background:linear-gradient(180deg,#c10a02,#8c0400);box-shadow:0 -6px 18px #000a;border-top:1px solid #ffffff26}
+#install{position:fixed;bottom:58px;left:0;right:0;z-index:5;min-height:46px;padding:0 16px;border-radius:0;font-size:14px;background:linear-gradient(180deg,var(--a3),var(--a3));box-shadow:0 -6px 18px #000a;border-top:1px solid #ffffff26}
 body.has-install main{padding-bottom:118px}
 #refresh{position:fixed;top:10px;inset-inline-start:10px;z-index:7;min-height:34px;padding:0 14px;font-size:13px;border-radius:999px;background:#000000a6;border:1px solid #ffffff33;box-shadow:0 4px 14px #0008;backdrop-filter:blur(8px)}
 #refresh[hidden]{display:none}
@@ -203,16 +202,16 @@ body.has-install main{padding-bottom:118px}
 @keyframes spin{to{transform:rotate(360deg)}}
 #install[hidden]{display:none}
 /* v2: أزرار أوضح + بديل بوستر مصمم + شعارات الماتشات */
-button,.c a[data-id]{font:700 15px/1 'El Messiri',system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#ff2a1f,#b80500);box-shadow:0 2px 0 #630200,0 8px 20px #e1060033;transition:transform .12s,box-shadow .12s,filter .12s}
+button,.c a[data-id]{font:700 15px/1 'El Messiri',system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--a2),var(--a3));box-shadow:0 2px 0 var(--ad),0 8px 20px color-mix(in srgb,var(--a1) 20%,transparent);transition:transform .12s,box-shadow .12s,filter .12s}
 button:hover,.c a[data-id]:hover{filter:brightness(1.1)}
-button:active,.c a[data-id]:active{transform:translateY(2px);box-shadow:0 0 0 #630200,0 2px 8px #e1060033}
+button:active,.c a[data-id]:active{transform:translateY(2px);box-shadow:0 0 0 var(--ad),0 2px 8px color-mix(in srgb,var(--a1) 20%,transparent)}
 .c a[data-id]{margin:10px 0 2px;font-size:14px}
 .c a[data-id]::after{content:'‹';font-size:19px;line-height:0;opacity:.85}
 dialog header button{background:#ffffff1a;border:1px solid #ffffff33;box-shadow:none;min-height:38px;padding:0 16px;font-size:14px;border-radius:10px;color:#fff}
 dialog header button:hover{background:#ffffff2e;filter:none}
 .dock{padding:7px;gap:6px;background:#121214e0;border:1px solid #ffffff2e}
 .dock a{display:flex;align-items:center;min-height:38px;padding:0 14px;transition:background .15s}
-.dock a[aria-current=true]{background:linear-gradient(135deg,#ff2a1f,#b80500);box-shadow:0 4px 12px #e1060055}
+.dock a[aria-current=true]{background:linear-gradient(135deg,var(--a2),var(--a3));box-shadow:0 4px 12px color-mix(in srgb,var(--a1) 33%,transparent)}
 .chips button{min-height:38px;padding:0 16px;border-radius:999px;font-size:14px;box-shadow:none}
 .ch .nosch{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#ffd9d6;background:#0000004d;border:1px solid #ffffff2e;border-radius:8px;padding:2px 8px}
 /* لوجو القناة على الكارت */
@@ -248,7 +247,7 @@ ul.ev{list-style:none;margin:0;padding:0;display:grid;gap:.3em;font-size:13.5px}
 ul.ev li{display:flex;gap:.5em;align-items:baseline;padding:.28em .55em;border-radius:8px;background:rgba(255,255,255,.04)}
 ul.ev li b{min-width:2.4em;opacity:.75;font-variant-numeric:tabular-nums}
 ul.ev li span{opacity:.6;font-size:12px}
-ul.ev li.gl{border-inline-start:3px solid #e10600}
+ul.ev li.gl{border-inline-start:3px solid var(--a1)}
 ul.ev li.yc{border-inline-start:3px solid #e8c547}
 ul.ev li.rc{border-inline-start:3px solid #d33}
 .xi{display:grid;grid-template-columns:1fr 1fr;gap:.9em}
@@ -270,10 +269,69 @@ table.st.info td:first-child{opacity:.6;width:6em}
 
 .shbtn{display:inline-grid;place-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:#1f8a4c;color:#fff;font-size:12.5px;text-decoration:none;margin-inline-end:.5em}
 .shbtn:active{transform:scale(.97)}
+
+/* الثيمز */
+:root{--a1:#2f55e8;--a2:#6f8bff;--a3:#6a2bd9;--ad:#14124a;--bg:#000;--card:#12122299;--hot:#8fa2ff;--page:linear-gradient(180deg,#000 0,#081640 45%,#25094a 100%)}
+:root[data-skin=red]{--a1:#e10600;--a2:#ff2a1f;--a3:#b80500;--ad:#3a0503;--bg:#0b0b0c;--card:#1e1416;--hot:#ff2a1f;--page:linear-gradient(180deg,#3a0503,#0b0b0c 70%)}
+:root[data-skin=green]{--a1:#0e9f6e;--a2:#34d399;--a3:#046c4e;--ad:#06301f;--bg:#020a07;--card:#0c1f1899;--hot:#34d399;--page:linear-gradient(180deg,#000,#052e20 55%,#06343a)}
+:root[data-skin=gold]{--a1:#b7791f;--a2:#f2c14e;--a3:#8a5a10;--ad:#33230a;--bg:#080603;--card:#1c170d99;--hot:#f2c14e;--page:linear-gradient(180deg,#000,#21180a 55%,#3a2808)}
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--page)}
+.hero,.hero.hero{background:radial-gradient(ellipse at 50% 45%,var(--ad),transparent 70%)}
+.bar{background:none;padding-top:calc(58px + env(safe-area-inset-top,0px))}
+body[data-view=matches] :is(#status,#missed,#chips,#title,#out,#msg){display:none}
+/* زراير إزاز */
+button,.c a[data-id],.chips button,#refresh,#late-btn,#skin-btn{background:linear-gradient(180deg,#ffffff26,#ffffff08 45%,#ffffff1a);border:1px solid #ffffff33;border-radius:999px;color:#fff;box-shadow:inset 0 1px 0 #ffffff70,inset 0 -1px 0 #ffffff45,inset 0 -8px 14px #ffffff12,0 6px 16px #0006;-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6)}
+.c a[data-id],.chips button[aria-pressed=true]{background:linear-gradient(180deg,#ffffff40,transparent 40%),linear-gradient(135deg,var(--a1),var(--a3))}
+.dock{background:#08080ce6;overflow:visible}
+.dock a{position:relative;z-index:1;opacity:.6}
+.dock a[aria-current=true]{opacity:1;background:none;box-shadow:none}
+.dock .lens{position:absolute;top:-6px;bottom:-6px;left:0;border-radius:999px;pointer-events:none;border:1px solid #ffffff66;background:linear-gradient(180deg,#ffffff4d,#ffffff08 26%,color-mix(in srgb,var(--a1) 35%,transparent) 55%,#ffffff08 74%,#ffffff45);box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 3px #ffffff80,inset 8px 0 14px #ffffff1f,inset -8px 0 14px #ffffff1f,0 8px 20px #0008;transition:transform .45s cubic-bezier(.3,1.4,.5,1),width .3s}
+#top-actions{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:7;display:flex;gap:8px;direction:rtl}
+#top-actions button{min-height:38px;padding:0 14px;font-size:13px}
+#refresh{inset-inline-start:auto;left:10px;top:calc(22px + env(safe-area-inset-top,0px))}
+#skins{display:grid;gap:10px}#skins button[aria-pressed=true]{border:2px solid #fff}
+@media(prefers-reduced-motion:reduce){.dock .lens{transition:none}}
+
+/* إزاز سايل */
+body::before{background:radial-gradient(60% 30% at 85% 28%,color-mix(in srgb,var(--a2) 45%,transparent),transparent 70%),radial-gradient(70% 34% at 10% 62%,color-mix(in srgb,var(--a3) 55%,transparent),transparent 70%),radial-gradient(60% 28% at 80% 92%,color-mix(in srgb,var(--a1) 50%,transparent),transparent 70%),var(--page)}
+button,.c a[data-id],.chips button,#refresh,#top-actions button,dialog header button,.shbtn,input#q,summary,.dock,.dock .lens,.list a.ch,dialog#day,dialog#late,dialog#skin{
+ border:1px solid #ffffff55!important;
+ box-shadow:inset 1px 1px 1px #ffffffb0,inset -1px -1px 1px #ffffff66,inset 5px 0 10px -4px #5ee7ff88,inset -5px 0 10px -4px #ff7ad988,inset 0 -10px 18px -8px #ffffff55,0 10px 26px #0007!important;
+ -webkit-backdrop-filter:blur(7px) saturate(1.9) brightness(1.12);backdrop-filter:blur(7px) saturate(1.9) brightness(1.12)}
+summary{display:block;border-radius:999px;padding:10px 16px;background:#ffffff12}
+details{background:none;border:0;padding:0}
+.list a.ch,.list a.ch:nth-child(even){position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(145deg,#ffffff30,#ffffff08 35%,color-mix(in srgb,var(--a1) 38%,transparent) 75%,color-mix(in srgb,var(--a3) 45%,transparent))}
+.list a.ch::before{content:"";position:absolute;inset:auto -20% -45% -10%;height:80%;border-radius:45%;background:color-mix(in srgb,var(--a2) 35%,transparent);filter:blur(14px);rotate:-8deg;pointer-events:none}
+.list a.ch>*{position:relative}
+dialog#day,dialog#late,dialog#skin{border-radius:32px;background:linear-gradient(150deg,#ffffff2b,#0a0a1fb8 30%,color-mix(in srgb,var(--a1) 40%,#0a0a1fcc))}
+dialog#day header,dialog#late header,dialog#skin header{background:none}
+.dock{background:#ffffff12;touch-action:none;user-select:none;-webkit-user-select:none}
+.dock a{-webkit-touch-callout:none;-webkit-user-drag:none}
+.dock .lens{background:linear-gradient(180deg,#ffffff40,#ffffff05 30%,#ffffff05 70%,#ffffff38);-webkit-backdrop-filter:brightness(1.35) saturate(2);backdrop-filter:brightness(1.35) saturate(2)}
+.dock.drag .lens{transition:scale .2s;scale:1.14 1.18}
 </style>
+<script>try{document.documentElement.dataset.skin=localStorage.getItem("skin")||""}catch(e){}</script>
+<script>
+// كل دخول للتطبيق يبدأ من الأول: الرئيسية، من فوق، وببيانات جديدة
+(()=>{
+history.scrollRestoration="manual";
+const home=()=>{if(location.hash)history.replaceState(null,"",location.pathname+location.search)};
+home();
+let away=0;
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){away=Date.now();return}
+  if(away && Date.now()-away>3000 && navigator.onLine){home();location.reload()}
+});
+addEventListener("pageshow",e=>{if(e.persisted){home();location.reload()}});
+})();
+</script>
 </head>
 <body>
 <nav class="dock"><a href="#home">الرئيسية</a><a href="#matches">الماتشات</a><a href="#channels">القنوات</a></nav>
+<div id="top-actions"><button id="late-btn">فاتني إيه</button><button id="skin-btn">الشكل</button></div>
+<dialog id="late" aria-label="فاتني إيه"><header><h2>فاتني إيه</h2><button data-close>قفل</button></header><div id="missed"></div></dialog>
+<dialog id="skin" aria-label="الشكل"><header><h2>شكل البرنامج</h2><button data-close>قفل</button></header><div id="skins"></div></dialog>
 <button id="install" hidden>ثبّت التطبيق</button>
 <span id="brand" aria-hidden="true">SAM GROUP</span>
 <button id="refresh" hidden aria-label="تحديث"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 10-2.3 6"/><path d="M20 5v6h-6"/></svg> تحديث</button>
@@ -288,8 +346,7 @@ table.st.info td:first-child{opacity:.6;width:6em}
   <h2 id="title"></h2>
   <p id="status" class="statusline"></p>
   <div class="grid" id="out"></div>
-  <div id="missed"></div>
-  <div class="empty" id="msg"></div>
+    <div class="empty" id="msg"></div>
   <h2 id="mh">مواعيد الماتشات</h2>
   <div id="matches"></div>
   <h2 id="lh">القنوات والترددات</h2>
@@ -372,10 +429,10 @@ function render(){
   $("title").textContent = (q ? "نتيجة البحث" : upcoming ? "اللي جاي" : "شغال دلوقتي") + (demo ? " (بيانات تجريبية)" : "");
   $("out").innerHTML = list.slice(0,80).map(p => card(p,now)).join("");
   // «فاتني إيه»: برامج بدأت وخلصت في آخر ٣ ساعات
-  const missed = q ? [] : programs.filter(p => inView(p.c) && inKind(p.c) && p.e <= now && p.e > now - 3 * 36e5).sort((a,b) => b.s - a.s).slice(0, 24);
+  const missed = programs.filter(p => (chans[p.c]||{}).kind !== "رياضة" && p.e <= now && p.e > now - 3 * 36e5).sort((a,b) => b.s - a.s).slice(0, 24);
   $("missed").innerHTML = missed.length
     ? `<h3 class="msec">فاتني إيه — آخر ٣ ساعات (${missed.length})</h3><div class="grid">${missed.map(p => card(p, now)).join("")}</div>`
-    : "";
+    : '<p class="empty">مفيش حاجة فاتتك في آخر ٣ ساعات.</p>';
   const liveN = programs.filter(p => p.s <= now && now < p.e && inView(p.c)).length;
   const soon = programs.filter(p => p.s > now && inView(p.c)).length;
   $("status").textContent = q ? "" : liveN
@@ -728,6 +785,48 @@ $("refresh").onclick = async () => {
   try{ if(navigator.serviceWorker){ const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update())); } }catch(_){}
   location.reload();
 };
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), root=document.documentElement;
+$("late-btn").onclick=()=>{render();$("late").showModal()};
+const names={"":"أسود وأزرق وبنفسجي",red:"أحمر",green:"أخضر",gold:"دهبي"};
+const draw=()=>$("skins").innerHTML=Object.entries(names).map(([k,n])=>`<button data-skin-id="${k}" aria-pressed="${(root.dataset.skin||"")===k}">${n}</button>`).join("");
+$("skin-btn").onclick=()=>{draw();$("skin").showModal()};
+$("skins").onclick=e=>{const b=e.target.closest("[data-skin-id]");if(!b)return;root.dataset.skin=b.dataset.skinId;try{localStorage.setItem("skin",b.dataset.skinId)}catch(e){}draw()};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+const dock=document.querySelector(".dock"), lens=document.createElement("i");
+lens.className="lens";lens.setAttribute("aria-hidden","true");dock.append(lens);
+const move=()=>{const a=dock.querySelector("[aria-current=true]");if(!a)return;lens.style.width=a.offsetWidth+8+"px";lens.style.transform=`translateX(${a.offsetLeft-4}px)`};
+addEventListener("hashchange",move);addEventListener("resize",move);document.fonts.ready.then(move);move();
+})();
+</script>
+<script>
+// سحب العدسة يمين وشمال
+(()=>{
+const dock=document.querySelector(".dock"), lens=dock.querySelector(".lens"), tabs=[...dock.querySelectorAll("a")];
+let start=null, dragging=false, last=0, dragged=false;
+const nearest=x=>tabs.reduce((best,a)=>{const d=t=>{const r=t.getBoundingClientRect();return Math.abs(r.left+r.width/2-x)};return d(a)<d(best)?a:best});
+dock.addEventListener("pointerdown",e=>{start=last=e.clientX;dragged=false});
+dock.addEventListener("pointermove",e=>{
+  if(start===null)return;
+  if(!dragging){if(Math.abs(e.clientX-start)<6)return;dragging=dragged=true;dock.classList.add("drag");dock.setPointerCapture(e.pointerId)}
+  const r=dock.getBoundingClientRect(), w=lens.offsetWidth;
+  const x=Math.max(-6,Math.min(r.width-w+6,e.clientX-r.left-w/2));
+  const pull=Math.min(Math.abs(e.clientX-last)/60,.35);last=e.clientX;
+  lens.style.transform=`translateX(${x}px) scale(${1+pull},${1-pull*.6})`;
+});
+const end=e=>{
+  if(dragging){
+    const a=nearest(e.clientX);dock.classList.remove("drag");
+    lens.style.transform=`translateX(${a.offsetLeft-4}px)`;lens.style.width=a.offsetWidth+8+"px";
+    if(a.getAttribute("aria-current")!=="true")location.hash=a.hash;
+  }
+  start=null;dragging=false;
+};
+dock.addEventListener("pointerup",end);dock.addEventListener("pointercancel",end);
+dock.addEventListener("click",e=>{if(dragged){e.preventDefault();e.stopPropagation();dragged=false}},true);
+})();
 </script>
 </body>
 </html>

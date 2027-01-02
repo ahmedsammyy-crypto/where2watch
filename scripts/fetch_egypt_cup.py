@@ -33,6 +33,36 @@ def scores(s):
             h=html.unescape(names[0]).strip(); a=html.unescape(names[1]).strip()
             out[(h,a)]=dict(score=f"{hs.group(1).strip()} - {as_.group(1).strip()}", status=(stat.group(1).strip() if stat else ''))
     return out
+
+# الشعارات: مابناخدهاش من صفحة اليوم (الربط فيها بيغلط) — بنجيبها من أسماء الفرق المعروفة عندنا
+AR2EN = {
+ "الأهلي":"Al Ahly", "الزمالك":"Zamalek", "بيراميدز":"Pyramids", "المصري":"Al Masry",
+ "سموحة":"Smouha", "المقاولون العرب":"Al-Mokawloon al-Arab", "زد":"ZED",
+ "سيراميكا كليوباترا":"Ceramica Cleopatra", "الجونة":"El Gouna", "القناة":"El Qanah",
+ "بترول أسيوط":"Asyut Petroleum", "إنبي":"ENPPI", "الشرقية إنبي":"ENPPI",
+ "طلائع الجيش":"Tala'ea El Gaish", "غزل المحلة":"Ghazl El Mahallah", "وادي دجلة":"Wadi Degla",
+ "مودرن سبورت":"Modern Sport", "بتروجت":"Petrojet", "م.السـويس بتروجت":"Petrojet",
+}
+def norm_ar(x):
+    x = (x or "").replace("\u0640", "")
+    for ch in "أإآ":
+        x = x.replace(ch, "ا")
+    return " ".join(x.split())
+def known_badges():
+    """أسماء الفرق الإنجليزية -> شعارها من data.js (اللي راجعناه بصريًا)."""
+    try:
+        src = open("data.js", encoding="utf-8").read()
+        m = re.search(r"window\.TV\s*=\s*(\{.*\})\s*;?\s*$", src, re.S)
+        tv = json.loads(m.group(1))
+    except Exception:
+        return {}
+    out = {}
+    for x in tv.get("matches", []):
+        if x.get("l") == "الدوري المصري":
+            if x.get("h"): out[x["h"]] = x.get("hl") or ""
+            if x.get("a"): out[x["a"]] = x.get("al") or ""
+    return out
+
 today=datetime.date.today()
 logo_map={}; sc={}; cup={}
 for off in range(-45,31):
@@ -48,8 +78,13 @@ for off in range(-45,31):
         m=re.search(r'كأس مصر\s*-\s*([^-]+)$', desc)
         cup[(h,a,ev.get('startDate'))]=dict(s=ev.get('startDate'),h=h,a=a,round=(m.group(1).strip() if m else ''),venue=((ev.get('location') or {}).get('name') or ''))
 ms=[]
+AR2EN_N={norm_ar(k):v for k,v in AR2EN.items()}
+AR2EN_N.setdefault(norm_ar("م.السـويس بتروجت"), "Petrojet")
+_BADGES=known_badges()
 for k,v in sorted(cup.items(), key=lambda x:x[1]['s']):
-    v['hl']=logo_map.get(v['h'],''); v['al']=logo_map.get(v['a'],'')
+    badges = globals().get('_BADGES') or {}
+    v['hl']=badges.get(AR2EN_N.get(norm_ar(v['h']),''),'')
+    v['al']=badges.get(AR2EN_N.get(norm_ar(v['a']),''),'')
     x=sc.get((v['h'],v['a'])) or {}
     v['score']=x.get('score',''); v['status']=x.get('status','')
     ms.append(v)

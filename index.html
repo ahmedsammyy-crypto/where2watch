@@ -357,7 +357,7 @@ function card(p, now){
 }
 function render(){
   const now = Date.now(), q = norm($("q").value);
-  let list = programs.filter(p => p.e > now && inView(p.c) && (q || inKind(p.c)) && (q ? norm(p.t+" "+(chans[p.c]||{}).name).includes(q) : p.s <= now));
+  let list = programs.filter(p => p.e > now && inView(p.c) && (q || inKind(p.c)) && (q ? norm(p.t+" "+(TAR[p.t]||"")+" "+(TEN[p.t]||"")+" "+(chans[p.c]||{}).name).includes(q) : p.s <= now));
   let upcoming = false;
   if(!q && !list.length){
     // مفيش حاجة شغالة دلوقتي (بتحصل بعد نص الليل): نعرض أقرب برنامج جاي على كل قناة
@@ -416,6 +416,14 @@ KINDS["كرتون"] = [];
 let view = "home";
 let LOGOS = {};
 let PLAYERS = {};
+let TAR = {}, TEN = {};
+fetch("media/titles.json?v=4",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+  for(const k in d){
+    const v = d[k] || {};
+    if(v.ar && v.ar !== k) TAR[k] = v.ar;
+    if(v.en && v.en !== k) TEN[k] = v.en;
+  }
+}).catch(()=>{});
 fetch("media/pl/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   for(const k in d){ if(d[k] && d[k].file) PLAYERS[k] = d[k].file; }
   if(typeof drawMatches === "function") drawMatches();

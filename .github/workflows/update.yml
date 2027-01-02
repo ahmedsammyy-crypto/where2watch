@@ -431,7 +431,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          n=$(gh run list --workflow=update.yml --limit=2 --json conclusion -q '[.[] | select(.conclusion=="failure")] | length' || echo 0)
+          n=$(gh run list --workflow=update.yml --limit=5 --json conclusion,status -q '[.[] | select(.status=="completed")] | .[0:2] | map(select(.conclusion=="failure")) | length' || echo 0)
           echo "consecutive failures: $n"
           if [ "$n" -ge 2 ]; then
             gh issue create               --title "تحديث الجدول فشل مرتين ورا بعض"               --body "آخر تشغيلين فشلوا. اللوج: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true

@@ -310,6 +310,20 @@ dialog#day header,dialog#late header,dialog#skin header{background:none}
 .dock a{-webkit-touch-callout:none;-webkit-user-drag:none}
 .dock .lens{background:linear-gradient(180deg,#ffffff40,#ffffff05 30%,#ffffff05 70%,#ffffff38);-webkit-backdrop-filter:brightness(1.35) saturate(2);backdrop-filter:brightness(1.35) saturate(2)}
 .dock.drag .lens{transition:scale .2s;scale:1.14 1.18}
+
+.m .kick{font-size:12px;opacity:.85;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.tabs{display:flex;gap:.35em;overflow-x:auto;margin:.2em 0 .9em;padding-bottom:.2em}
+.tb{flex:none;min-height:34px;padding:0 .9em;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:inherit;font-size:12.5px;cursor:pointer}
+.tb.on{background:var(--hot);border-color:transparent;color:#fff;font-weight:600}
+.tp{display:none}.tp.on{display:block}
+.form{margin-top:.9em}
+.form h4{font-size:12.5px;opacity:.65;margin:0 0 .4em;font-weight:600}
+.form ul{list-style:none;margin:0;padding:0;display:grid;gap:.25em;font-size:12.5px}
+.form li{display:grid;grid-template-columns:1.6em 1fr auto 5.4em;gap:.5em;align-items:center;padding:.25em .5em;border-radius:8px;background:rgba(255,255,255,.04)}
+.form i{font-style:normal;display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;font-size:11px;font-weight:700;color:#fff}
+.form i.w{background:#1f8a4c}.form i.d{background:#6b7280}.form i.l{background:#b91c1c}
+.form em{font-style:normal;font-variant-numeric:tabular-nums}
+.form small{opacity:.5;font-variant-numeric:tabular-nums}
 </style>
 <script>try{document.documentElement.dataset.skin=localStorage.getItem("skin")||""}catch(e){}</script>
 <script>
@@ -582,6 +596,23 @@ function evRow(e){
   const cls = /Red/i.test(t) ? "rc" : /Yellow/i.test(t) ? "yc" : /Goal|Scored/i.test(t) ? "gl" : "ot";
   return `<li class="${cls}"><b>${esc(min)}</b> ${esc(who)}${who ? " — " : ""}<span>${esc(t)}</span></li>`;
 }
+
+function renderTabs(tabs){
+  const bar = tabs.map((t,i) => `<button class="tb${i===0?" on":""}" data-t="${i}">${esc(t.label)}</button>`).join("");
+  const panes = tabs.map((t,i) => `<div class="tp${i===0?" on":""}" data-p="${i}">${t.html}</div>`).join("");
+  return `<div class="tabs">${bar}</div>${panes}`;
+}
+function formRow(team, evs){
+  if(!evs || !evs.length) return "";
+  const rows = evs.map(e => {
+    const r = (e.gameResult || "").toUpperCase();
+    const cls = r === "W" ? "w" : r === "L" ? "l" : "d";
+    const opp = (e.opponent || {}).displayName || (e.opponent || {}).name || "";
+    const dt = (e.gameDate || "").slice(0,10);
+    return `<li><i class="${cls}">${r === "W" ? "ف" : r === "L" ? "خ" : "ت"}</i><span><bdi>${esc(opp)}</bdi></span><em>${esc(e.score || "")}</em><small>${esc(dt)}</small></li>`;
+  }).join("");
+  return `<div class="form"><h4><bdi>${esc(team)}</bdi> — آخر ٥ ماتشات</h4><ul>${rows}</ul></div>`;
+}
 async function openMatch(id){
   const m = ((window.TV||{}).matches||[]).find(x => x.id === id);
   if(!m) return;
@@ -603,17 +634,21 @@ async function openMatch(id){
       const goals = egd.actions.filter(a => /^goal$/i.test((a.t || "").trim()));
       const cards = egd.actions.filter(a => /card/i.test(a.t));
       const subs  = egd.actions.filter(a => /^subtitution in|^substitution in/i.test((a.t || "").trim()));
-      if(goals.length) out += sec("الأهداف", `<ul class="ev">${goals.map(a => `<li class="gl"><b>${esc(String(a.m))}'</b> ${esc(a.p)}<span>${esc(side(a.c))}</span></li>`).join("")}</ul>`);
-      if(cards.length) out += sec("الكروت", `<ul class="ev">${cards.map(a => `<li class="${/red/i.test(a.t) ? "rc" : "yc"}"><b>${esc(String(a.m))}'</b> ${esc(a.p)}<span>${esc(side(a.c))}</span></li>`).join("")}</ul>`);
+      let summary = "";
+      if(goals.length) summary += sec("الأهداف", `<ul class="ev">${goals.map(a => `<li class="gl"><b>${esc(String(a.m))}'</b> ${esc(a.p)}<span>${esc(side(a.c))}</span></li>`).join("")}</ul>`);
+      if(cards.length) summary += sec("الكروت", `<ul class="ev">${cards.map(a => `<li class="${/red/i.test(a.t) ? "rc" : "yc"}"><b>${esc(String(a.m))}'</b> ${esc(a.p)}<span>${esc(side(a.c))}</span></li>`).join("")}</ul>`);
+      if(subs.length) summary += sec("التبديلات", `<ul class="ev">${subs.map(a => `<li class="ot"><b>${esc(String(a.m))}'</b> ${esc(a.p)}<span>${esc(side(a.c))}</span></li>`).join("")}</ul>`);
+      if(!summary) summary = '<p class="empty">المصدر مابعتش أحداث للماتش دا.</p>';
       const lu = egd.xi || {};
+      let lineup = '<p class="empty">التشكيل مش منشور للماتش دا.</p>';
       if(lu.h && lu.h.length){
         const col = t => `<ul>${t.map(p => `<li><b>${esc(String(p.num))}</b> ${esc(p.n)}<i>${esc(p.pos)}</i></li>`).join("")}</ul>`;
-        out += sec("التشكيل", `<div class="xi"><div><h4>${esc(egd.h || m.h)}${egd.hc ? " · " + esc(egd.hc) : ""}</h4>${col(lu.h)}</div><div><h4>${esc(egd.a || m.a)}${egd.ac ? " · " + esc(egd.ac) : ""}</h4>${col(lu.a)}</div></div>`);
+        lineup = `<div class="xi"><div><h4>${esc(egd.h || m.h)}${egd.hc ? " · " + esc(egd.hc) : ""}</h4>${col(lu.h)}</div><div><h4>${esc(egd.a || m.a)}${egd.ac ? " · " + esc(egd.ac) : ""}</h4>${col(lu.a)}</div></div>`;
       }
-      if(subs.length) out += sec("التبديلات", `<ul class="ev">${subs.map(a => `<li class="ot"><b>${esc(String(a.m))}'</b> ${esc(a.p)}<span>${esc(side(a.c))}</span></li>`).join("")}</ul>`);
       const info = [["البطولة", egd.champ || m.l]];
       if(egd.place) info.push(["الملعب", egd.place]);
-      out += sec("معلومات", `<table class="st info">${info.map(([k,v]) => `<tr><td>${esc(k)}</td><td><bdi>${esc(v)}</bdi></td></tr>`).join("")}</table>`);
+      const infoHtml = `<table class="st info">${info.map(([k,v]) => `<tr><td>${esc(k)}</td><td><bdi>${esc(v)}</bdi></td></tr>`).join("")}</table><p class="empty">إحصائيات الماتش مش متاحة للدوري المصري من المصدر.</p>`;
+      out += renderTabs([{label:"الملخص", html:summary}, {label:"التشكيل", html:lineup}, {label:"معلومات", html:infoHtml}]);
     }
     $("sbody").innerHTML = out;
     return;
@@ -644,7 +679,6 @@ async function openMatch(id){
     $("sbody").innerHTML = meta + `<p class="empty">${started ? "تفاصيل الماتش دا مش متاحة من المصدر." : "الماتش لسه ما بدأش."}</p>`;
     return;
   }
-  let html = meta;
   try{
     const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${SLUGS[m.l]}/summary?event=${encodeURIComponent(id)}`, {signal: AbortSignal.timeout(12000)});
     const d = await r.json();
@@ -652,44 +686,63 @@ async function openMatch(id){
     const goals = ev.filter(e => /Goal|Scored/i.test((e.type||{}).text||""));
     const cards = ev.filter(e => /Card/i.test((e.type||{}).text||""));
     const subs  = ev.filter(e => /Substitution/i.test((e.type||{}).text||""));
-    html += sec("الأهداف", goals.length ? `<ul class="ev">${goals.map(evRow).join("")}</ul>` : "");
-    html += sec("الكروت", cards.length ? `<ul class="ev">${cards.map(evRow).join("")}</ul>` : "");
+    let summary = sec("الأهداف", goals.length ? `<ul class="ev">${goals.map(evRow).join("")}</ul>` : "");
+    summary += sec("الكروت", cards.length ? `<ul class="ev">${cards.map(evRow).join("")}</ul>` : "");
+    summary += sec("التبديلات", subs.length ? `<ul class="ev">${subs.slice(0,12).map(evRow).join("")}</ul>` : "");
+    if(!summary) summary = '<p class="empty">المصدر مابعتش أحداث للماتش دا.</p>';
+    let stats = "";
     const bs = (d.boxscore||{}).teams || [];
     if(bs.length === 2){
       const side = t => Object.fromEntries((t.statistics||[]).map(x => [x.name, x.displayValue]));
       const A = side(bs[0]), B = side(bs[1]);
       const rows = Object.keys(STATS).filter(k => k in A && k in B).map(k => `<tr><td><b>${esc(A[k])}</b></td><td>${STATS[k]}</td><td><b>${esc(B[k])}</b></td></tr>`).join("");
-      if(rows) html += sec("الإحصائيات", `<table class="st"><tr><th>${esc(bs[0].team.displayName)}</th><th></th><th>${esc(bs[1].team.displayName)}</th></tr>${rows}</table>`);
+      if(rows) stats = `<table class="st"><tr><th>${esc(bs[0].team.displayName)}</th><th></th><th>${esc(bs[1].team.displayName)}</th></tr>${rows}</table>`;
     }
+    if(!stats) stats = '<p class="empty">مفيش إحصائيات متاحة للماتش دا.</p>';
+    let lineup = "";
     const rs = (d.rosters||[]).filter(t => (t.roster||[]).some(p => p.starter));
     if(rs.length === 2){
-      const xi = t => (t.roster||[]).filter(p => p.starter).map(p => {
-        const n = (p.athlete||{}).displayName || "";
-        const num = p.jersey || "";
-        return `<li><b>${esc(num)}</b> ${esc(n)}</li>`;
-      }).join("");
-      html += sec("التشكيل", `<div class="xi"><div><h4>${esc(rs[0].team.displayName)}</h4><ul>${xi(rs[0])}</ul></div><div><h4>${esc(rs[1].team.displayName)}</h4><ul>${xi(rs[1])}</ul></div></div>`);
+      const xi = t => (t.roster||[]).filter(p => p.starter).map(p => `<li><b>${esc(p.jersey || "")}</b> ${esc((p.athlete||{}).displayName || "")}</li>`).join("");
+      lineup = `<div class="xi"><div><h4>${esc(rs[0].team.displayName)}</h4><ul>${xi(rs[0])}</ul></div><div><h4>${esc(rs[1].team.displayName)}</h4><ul>${xi(rs[1])}</ul></div></div>`;
     }
-    html += sec("التبديلات", subs.length ? `<ul class="ev">${subs.slice(0,12).map(evRow).join("")}</ul>` : "");
+    if(!lineup) lineup = '<p class="empty">التشكيل مش منشور للماتش دا.</p>';
     const gi = d.gameInfo || {};
     const info = [];
     const ven = (gi.venue||{}).fullName; if(ven) info.push(["الملعب", ven]);
     const off = (gi.officials||[]).map(o => o.displayName).filter(Boolean); if(off.length) info.push(["الحكم", off.join(" · ")]);
     info.push(["البطولة", m.l]);
-    html += sec("معلومات", `<table class="st info">${info.map(([k,v]) => `<tr><td>${esc(k)}</td><td><bdi>${esc(v)}</bdi></td></tr>`).join("")}</table>`);
-    if(html === meta) html += '<p class="empty">المصدر مابعتش تفاصيل للماتش دا.</p>';
+    let infoHtml = `<table class="st info">${info.map(([k,v]) => `<tr><td>${esc(k)}</td><td><bdi>${esc(v)}</bdi></td></tr>`).join("")}</table>`;
+    for(const t of (d.lastFiveGames||[])){
+      infoHtml += formRow((t.team||{}).displayName || "", t.events || []);
+    }
+    const tabs = [
+      {label:"الملخص", html:summary},
+      {label:"الإحصائيات", html:stats},
+      {label:"التشكيل", html:lineup},
+      {label:"معلومات", html:infoHtml}
+    ];
+    if($("stats").dataset.id === id) $("sbody").innerHTML = meta + renderTabs(tabs);
+    return;
   }catch(err){
-    html += '<p class="empty">تعذر تحميل التفاصيل من المصدر. جرّب تفتح الماتش تاني بعد شوية.</p>';
+    if($("stats").dataset.id === id) $("sbody").innerHTML = meta + '<p class="empty">تعذر تحميل التفاصيل من المصدر. جرّب تفتح الماتش تاني بعد شوية.</p>';
+    return;
   }
-  if($("stats").dataset.id === id) $("sbody").innerHTML = html;
 }
 const opened = new Set();
 $("matches").addEventListener("toggle", e => { const d = e.target; if(!d.dataset || !d.dataset.l) return; d.open ? opened.add(d.dataset.l) : opened.delete(d.dataset.l); }, true);
 $("sclose").onclick = () => $("stats").close();
+$("sbody").addEventListener("click", e => {
+  const b = e.target.closest(".tb"); if(!b) return;
+  const box = b.parentElement.parentElement;
+  box.querySelectorAll(":scope > .tabs .tb").forEach(x => x.classList.toggle("on", x === b));
+  box.querySelectorAll(":scope > .tp").forEach(p => p.classList.toggle("on", p.dataset.p === b.dataset.t));
+});
 $("matches").addEventListener("click", e => { const d = e.target.closest("[data-m]"); if(d) openMatch(d.dataset.m); });
 function matchRow(m){
   const can = m.id && SLUGS[m.l];
-  return `<div class="m" ${can ? `data-m="${esc(m.id)}"` : ""}><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${m.live ? `<em class="live">مباشر ${esc(m.live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small>${esc(WHEN(m.s))}${can ? " · دوس للتفاصيل" : ""}</small></div>`;
+  const live = m.live ? String(m.live).replace(/[^0-9+]/g, "") : "";
+  const when = new Date(m.s).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"});
+  return `<div class="m" ${can ? `data-m="${esc(m.id)}"` : ""}><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${live ? `<em class="live">دقيقة ${esc(live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small class="kick">${esc(when)}</small></div>`;
 }
 function groupByLeague(list, q, force){
   const names = (window.TV||{}).leagues || [...new Set(list.map(m => m.l))];

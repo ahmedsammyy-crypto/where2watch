@@ -172,6 +172,7 @@ summary{font-weight:700;cursor:pointer}
 /* views */
 body:not([data-view=home]) .hero,body:not([data-view=matches]):not([data-view=sports]) #matches,body:not([data-view=matches]):not([data-view=sports]) #mh{display:none}
 body:not([data-view=channels]) #list,body:not([data-view=channels]) #lh{display:none}
+body:not([data-view=home]) :is(#missed,#title,#status){display:none}
 body[data-view=matches] :is(#chips,#title,#out,#msg),body[data-view=channels] :is(#title,#out,#msg),body[data-view=sports] :is(#chips,#title,#out,#msg){display:none}
 .dock a[aria-current=true]{background:#e10600}
 .chips{flex-wrap:wrap;justify-content:center;overflow:visible}

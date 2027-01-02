@@ -637,8 +637,10 @@ function pitchHtml(home, away){
   const H=pitchRows(home), A=pitchRows(away);
   if(!H || !A) return null;
   const rowHtml = arr => `<div class="prow">${arr.map(playerChip).join("")}</div>`;
-  const awayHalf = [...A.rows].reverse().map(rowHtml).join("") + rowHtml([A.gk]);
-  const homeHalf = rowHtml([H.gk]) + H.rows.map(rowHtml).join("");
+  // الفريق الضيف فوق: حارسه في أعلى الملعب، وهجومه ناحية المنتصف
+  const awayHalf = rowHtml([A.gk]) + A.rows.map(rowHtml).join("");
+  // الفريق صاحب الأرض تحت: حارسه في أسفل الملعب، وهجومه ناحية المنتصف
+  const homeHalf = [...H.rows].reverse().map(rowHtml).join("") + rowHtml([H.gk]);
   return `<div class="pitch">
     <div class="pname top"><bdi>${esc(away.team.displayName)}</bdi><small>${esc(A.form)}</small></div>
     <div class="half away">${awayHalf}</div>

@@ -400,6 +400,13 @@ fetch("media/pl/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   for(const k in d){ if(d[k] && d[k].file) PLAYERS[k] = d[k].file; }
   if(typeof drawMatches === "function") drawMatches();
 }).catch(()=>{});
+fetch("media/eg-matches.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+  const map = {};
+  for(const k in (d.details||{})) map[k] = d.details[k];
+  window.EGDET = map;
+  window.EGEV = {};
+  for(const e of (d.events||[])) if(e.h && e.a) window.EGEV[e.h+"|"+e.a] = e;
+}).catch(()=>{});
 fetch("media/logos/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   for(const k in d){ if(d[k] && d[k].file) LOGOS[k] = d[k].file; }
   drawChannels();
@@ -487,6 +494,36 @@ async function openMatch(id){
   $("stats").dataset.id = id;
   if(!$("stats").open) $("stats").showModal();
   const meta = `<div class="mm"><span>${esc(m.l)}</span><span>${esc(WHEN(m.s))}</span></div>`;
+  const egev = (window.EGEV||{})[m.h+"|"+m.a];
+  const egdet = egev ? (window.EGDET||{})[egev.id] : null;
+  if(egdet){
+    const fin = egev.hs != null && egev.as != null;
+    $("sname").innerHTML = `<bdi>${esc(m.h)}</bdi> <span class="sc">${fin ? esc(egev.hs + " - " + egev.as) : "×"}</span> <bdi>${esc(m.a)}</bdi>`;
+    let out = meta;
+    if(!fin){
+      out += '<p class="empty">الماتش لسه ما بدأش.</p>';
+    }else{
+      const gl = egdet.incidents.filter(i => /goal/i.test(i.t || "") || /Goal/i.test(i.t || ""));
+      const cd = egdet.incidents.filter(i => /yellow|red/i.test(i.t || ""));
+      if(gl.length) out += sec("الأهداف", `<ul class="ev">${gl.map(i => `<li class="gl"><b>${esc(String(i.m))}'</b> ${esc(i.p)}<span>${esc(i.side === "h" ? m.h : m.a)}</span></li>`).join("")}</ul>`);
+      if(cd.length) out += sec("الكروت", `<ul class="ev">${cd.map(i => `<li class="${/red/i.test(i.t) ? "rc" : "yc"}"><b>${esc(String(i.m))}'</b> ${esc(i.p)}<span>${esc(i.side === "h" ? m.h : m.a)}</span></li>`).join("")}</ul>`);
+      if(egdet.stats && egdet.stats.length){
+        const rows = egdet.stats.slice(0, 14).map(x => `<tr><td><b>${esc(String(x.h))}</b></td><td>${esc(x.n)}</td><td><b>${esc(String(x.a))}</b></td></tr>`).join("");
+        out += sec("الإحصائيات", `<table class="st"><tr><th>${esc(m.h)}</th><th></th><th>${esc(m.a)}</th></tr>${rows}</table>`);
+      }
+      const lu = egdet.lineups || {};
+      if(lu.h && lu.a && lu.h.xi && lu.h.xi.length){
+        out += sec("التشكيل", `<div class="xi"><div><h4>${esc(m.h)} · ${esc(lu.h.f)}</h4><ul>${lu.h.xi.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div><div><h4>${esc(m.a)} · ${esc(lu.a.f)}</h4><ul>${lu.a.xi.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div></div>`);
+      }
+      const info = [["البطولة", m.l]];
+      if(egev.round) info.push(["الجولة", String(egev.round)]);
+      if(egdet.venue) info.push(["الملعب", egdet.venue]);
+      if(egdet.ref) info.push(["الحكم", egdet.ref]);
+      out += sec("معلومات", `<table class="st info">${info.map(([k,v]) => `<tr><td>${esc(k)}</td><td><bdi>${esc(v)}</bdi></td></tr>`).join("")}</table>`);
+    }
+    $("sbody").innerHTML = out;
+    return;
+  }
   if(String(id).startsWith("tsdb:")){
     try{
       const r = await fetch(`https://www.thesportsdb.com/api/v1/json/123/lookupevent.php?id=${encodeURIComponent(id.slice(5))}`, {signal: AbortSignal.timeout(12000)});

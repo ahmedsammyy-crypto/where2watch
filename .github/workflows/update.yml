@@ -416,7 +416,25 @@ jobs:
             exit 0
           fi
           git commit -m "تحديث جدول القنوات [skip ci]"
-          git push || { git pull --rebase --autostash origin main; git push; }
+          # لو فيه تشغيل تاني بيرفع في نفس اللحظة: نعمل rebase، ولو حصل تعارض نرجع للنسخة اللي عندنا
+          # وممنوع نرفع ملف فيه علامات تعارض (ده اللي كسر الموقع قبل كده)
+          git push && exit 0
+          git pull --rebase --autostash origin main || { echo "rebase فشل — بنوقف الرفع"; git rebase --abort || true; exit 0; }
+          if grep -qE '^(<<<<<<<|=======|>>>>>>>)' data.js; then
+            echo "data.js فيه تعارض — مش هنرفع"; git checkout -- data.js || true; exit 0
+          fi
+          python3 -c "import json,sys; s=open('data.js',encoding='utf-8').read(); json.loads(s[s.index('{'):s.rindex('}')+1]); print('data.js سليم')" || { echo "data.js مش JSON سليم — مش هنرفع"; exit 0; }
+          git push
+
+      - name: Validate data.js before build
+        run: |
+          python3 - <<'PYV'
+          import json, sys
+          s = open("data.js", encoding="utf-8").read()
+          assert "<<<<<<<" not in s and ">>>>>>>" not in s, "data.js فيه علامات تعارض"
+          tv = json.loads(s[s.index("{"):s.rindex("}")+1])
+          print("data.js سليم:", len(tv.get("programs", [])), "برنامج")
+          PYV
 
       - name: Build site
         run: |

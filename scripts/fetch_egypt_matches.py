@@ -42,10 +42,22 @@ async ([tid, sid, ids]) => {
 
 def main():
     with sync_playwright() as p:
-        b = p.chromium.launch()
-        pg = b.new_page(locale="ar-EG")
-        pg.goto("https://www.sofascore.com/", wait_until="domcontentloaded", timeout=60000)
-        time.sleep(2)
+        b = p.chromium.launch(args=["--disable-blink-features=AutomationControlled","--no-sandbox"])
+        ctx = b.new_context(locale="ar-EG",
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            viewport={"width":1366,"height":900})
+        pg = ctx.new_page()
+        pg.goto("https://www.sofascore.com/football", wait_until="domcontentloaded", timeout=60000)
+        time.sleep(4)
+        for attempt in range(3):
+            probe = pg.evaluate("""async () => {
+                const r = await fetch('/api/v1/sport/football/events/live', {headers:{Accept:'application/json'}});
+                return r.status; }""")
+            print("probe status:", probe, flush=True)
+            if probe == 200:
+                break
+            time.sleep(6)
+            pg.reload(wait_until="domcontentloaded")
         seasons = pg.evaluate("""async (tid) => {
             const r = await fetch(`/api/v1/unique-tournament/${tid}/seasons`, {headers:{Accept:"application/json"}});
             return r.ok ? await r.json() : null; }""", TOURNAMENT)

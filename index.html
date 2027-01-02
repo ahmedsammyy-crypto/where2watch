@@ -401,11 +401,7 @@ fetch("media/pl/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   if(typeof drawMatches === "function") drawMatches();
 }).catch(()=>{});
 fetch("media/eg-matches.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
-  const map = {};
-  for(const k in (d.details||{})) map[k] = d.details[k];
-  window.EGDET = map;
-  window.EGEV = {};
-  for(const e of (d.events||[])) if(e.h && e.a) window.EGEV[e.h+"|"+e.a] = e;
+  window.EGBY = d.by_key || {};
 }).catch(()=>{});
 fetch("media/logos/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   for(const k in d){ if(d[k] && d[k].file) LOGOS[k] = d[k].file; }
@@ -494,31 +490,28 @@ async function openMatch(id){
   $("stats").dataset.id = id;
   if(!$("stats").open) $("stats").showModal();
   const meta = `<div class="mm"><span>${esc(m.l)}</span><span>${esc(WHEN(m.s))}</span></div>`;
-  const egev = (window.EGEV||{})[m.h+"|"+m.a];
-  const egdet = egev ? (window.EGDET||{})[egev.id] : null;
-  if(egdet){
-    const fin = egev.hs != null && egev.as != null;
-    $("sname").innerHTML = `<bdi>${esc(m.h)}</bdi> <span class="sc">${fin ? esc(egev.hs + " - " + egev.as) : "×"}</span> <bdi>${esc(m.a)}</bdi>`;
-    let out = meta;
+  const egd = (window.EGBY||{})[m.h+"|"+m.a];
+  if(egd){
+    const fin = egd.hs != null && egd.hs >= 0 && egd.as != null && egd.as >= 0;
+    $("sname").innerHTML = `<bdi>${esc(egd.h || m.h)}</bdi> <span class="sc">${fin ? esc(egd.hs + " - " + egd.as) : "×"}</span> <bdi>${esc(egd.a || m.a)}</bdi>`;
+    let out = `<div class="mm"><span>${esc(egd.champ || m.l)}</span><span>${esc(WHEN(m.s))}</span></div>`;
     if(!fin){
       out += '<p class="empty">الماتش لسه ما بدأش.</p>';
     }else{
-      const gl = egdet.incidents.filter(i => /goal/i.test(i.t || "") || /Goal/i.test(i.t || ""));
-      const cd = egdet.incidents.filter(i => /yellow|red/i.test(i.t || ""));
-      if(gl.length) out += sec("الأهداف", `<ul class="ev">${gl.map(i => `<li class="gl"><b>${esc(String(i.m))}'</b> ${esc(i.p)}<span>${esc(i.side === "h" ? m.h : m.a)}</span></li>`).join("")}</ul>`);
-      if(cd.length) out += sec("الكروت", `<ul class="ev">${cd.map(i => `<li class="${/red/i.test(i.t) ? "rc" : "yc"}"><b>${esc(String(i.m))}'</b> ${esc(i.p)}<span>${esc(i.side === "h" ? m.h : m.a)}</span></li>`).join("")}</ul>`);
-      if(egdet.stats && egdet.stats.length){
-        const rows = egdet.stats.slice(0, 14).map(x => `<tr><td><b>${esc(String(x.h))}</b></td><td>${esc(x.n)}</td><td><b>${esc(String(x.a))}</b></td></tr>`).join("");
-        out += sec("الإحصائيات", `<table class="st"><tr><th>${esc(m.h)}</th><th></th><th>${esc(m.a)}</th></tr>${rows}</table>`);
+      const side = c => (c === egd.hcid ? (egd.h || m.h) : (c === egd.acid ? (egd.a || m.a) : ""));
+      const goals = egd.actions.filter(a => !a.t);
+      const cards = egd.actions.filter(a => /card/i.test(a.t));
+      const subs  = egd.actions.filter(a => /subtitution|substitution/i.test(a.t));
+      if(goals.length) out += sec("الأهداف", `<ul class="ev">${goals.map(a => `<li class="gl"><b>${esc(String(a.m))}'</b> ${esc(a.p)}<span>${esc(side(a.c))}</span></li>`).join("")}</ul>`);
+      if(cards.length) out += sec("الكروت", `<ul class="ev">${cards.map(a => `<li class="${/red/i.test(a.t) ? "rc" : "yc"}"><b>${esc(String(a.m))}'</b> ${esc(a.p)}<span>${esc(side(a.c))}</span></li>`).join("")}</ul>`);
+      const lu = egd.xi || {};
+      if(lu.h && lu.h.length){
+        const col = t => `<ul>${t.map(p => `<li><b>${esc(String(p.num))}</b> ${esc(p.n)}<i>${esc(p.pos)}</i></li>`).join("")}</ul>`;
+        out += sec("التشكيل", `<div class="xi"><div><h4>${esc(egd.h || m.h)}${egd.hc ? " · " + esc(egd.hc) : ""}</h4>${col(lu.h)}</div><div><h4>${esc(egd.a || m.a)}${egd.ac ? " · " + esc(egd.ac) : ""}</h4>${col(lu.a)}</div></div>`);
       }
-      const lu = egdet.lineups || {};
-      if(lu.h && lu.a && lu.h.xi && lu.h.xi.length){
-        out += sec("التشكيل", `<div class="xi"><div><h4>${esc(m.h)} · ${esc(lu.h.f)}</h4><ul>${lu.h.xi.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div><div><h4>${esc(m.a)} · ${esc(lu.a.f)}</h4><ul>${lu.a.xi.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div></div>`);
-      }
-      const info = [["البطولة", m.l]];
-      if(egev.round) info.push(["الجولة", String(egev.round)]);
-      if(egdet.venue) info.push(["الملعب", egdet.venue]);
-      if(egdet.ref) info.push(["الحكم", egdet.ref]);
+      if(subs.length) out += sec("التبديلات", `<ul class="ev">${subs.map(a => `<li class="ot"><b>${esc(String(a.m))}'</b> ${esc(a.p)}<span>${esc(side(a.c))}</span></li>`).join("")}</ul>`);
+      const info = [["البطولة", egd.champ || m.l]];
+      if(egd.place) info.push(["الملعب", egd.place]);
       out += sec("معلومات", `<table class="st info">${info.map(([k,v]) => `<tr><td>${esc(k)}</td><td><bdi>${esc(v)}</bdi></td></tr>`).join("")}</table>`);
     }
     $("sbody").innerHTML = out;

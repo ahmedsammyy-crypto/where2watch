@@ -388,6 +388,10 @@ jobs:
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
         run: python3 scripts/elcinema_to_data.py channels.js data.js
 
+      - name: Refresh Egyptian league match details (FilGoal)
+        continue-on-error: true
+        run: python3 scripts/fetch_egypt_matches.py
+
       - name: Refresh Egypt Cup fixtures
         continue-on-error: true
         run: python3 scripts/fetch_egypt_cup.py

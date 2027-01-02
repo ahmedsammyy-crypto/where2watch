@@ -1,4 +1,4 @@
-const C = "w2w-v3";
+const C = "w2w-v4";
 const SHELL = ["./", "index.html", "data.js", "channels.js", "logo.png", "manifest.json", "media/icon-192.png", "media/icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -16,7 +16,7 @@ self.addEventListener("fetch", e => {
       .catch(() => caches.match(e.request).then(r => r || caches.match("index.html"))));
     return;
   }
-  if (/data\.js$/.test(u.pathname)) {
+  if (/\.json$/.test(u.pathname) || /data\.js$/.test(u.pathname)) {
     e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; })
       .catch(() => caches.match(e.request).then(r => r || caches.match("index.html"))));
     return;

@@ -400,7 +400,7 @@ fetch("media/pl/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   for(const k in d){ if(d[k] && d[k].file) PLAYERS[k] = d[k].file; }
   if(typeof drawMatches === "function") drawMatches();
 }).catch(()=>{});
-fetch("media/eg-matches.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+fetch("media/eg-matches.json?v=4",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   window.EGBY = d.by_key || {};
 }).catch(()=>{});
 fetch("media/logos/sources.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
@@ -612,7 +612,7 @@ function drawMatches(){
 }
 drawMatches(); $("q").addEventListener("input", drawMatches); setInterval(drawMatches, 60000);
 // كاس مصر: بيانات من في الجول (media/eg-cup.json)
-fetch("media/eg-cup.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+fetch("media/eg-cup.json?v=4",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   const T = window.TV || (window.TV = {});
   T.matches = T.matches || []; T.leagues = T.leagues || [];
   const have = new Set(T.matches.map(m => m.l+"|"+m.h+"|"+m.a+"|"+m.s));

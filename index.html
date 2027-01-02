@@ -499,9 +499,9 @@ async function openMatch(id){
       out += '<p class="empty">الماتش لسه ما بدأش.</p>';
     }else{
       const side = c => (c === egd.hcid ? (egd.h || m.h) : (c === egd.acid ? (egd.a || m.a) : ""));
-      const goals = egd.actions.filter(a => !a.t);
+      const goals = egd.actions.filter(a => /^goal$/i.test((a.t || "").trim()));
       const cards = egd.actions.filter(a => /card/i.test(a.t));
-      const subs  = egd.actions.filter(a => /subtitution|substitution/i.test(a.t));
+      const subs  = egd.actions.filter(a => /^subtitution in|^substitution in/i.test((a.t || "").trim()));
       if(goals.length) out += sec("الأهداف", `<ul class="ev">${goals.map(a => `<li class="gl"><b>${esc(String(a.m))}'</b> ${esc(a.p)}<span>${esc(side(a.c))}</span></li>`).join("")}</ul>`);
       if(cards.length) out += sec("الكروت", `<ul class="ev">${cards.map(a => `<li class="${/red/i.test(a.t) ? "rc" : "yc"}"><b>${esc(String(a.m))}'</b> ${esc(a.p)}<span>${esc(side(a.c))}</span></li>`).join("")}</ul>`);
       const lu = egd.xi || {};

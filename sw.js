@@ -1,4 +1,4 @@
-const C = "w2w-v2";
+const C = "w2w-v3";
 const SHELL = ["./", "index.html", "data.js", "channels.js", "logo.png", "manifest.json", "media/icon-192.png", "media/icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -9,7 +9,13 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  // الجدول: نجيب الأحدث الأول، ولو مفيش نت نستخدم آخر نسخة محفوظة
+  // الصفحة نفسها والجدول: نجيب الأحدث الأول (عشان أي تعديل يوصل للمستخدم فورًا)
+  const isHtml = e.request.mode === "navigate" || /\.html?$|\/$/.test(u.pathname);
+  if (isHtml) {
+    e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; })
+      .catch(() => caches.match(e.request).then(r => r || caches.match("index.html"))));
+    return;
+  }
   if (/data\.js$/.test(u.pathname)) {
     e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; })
       .catch(() => caches.match(e.request).then(r => r || caches.match("index.html"))));

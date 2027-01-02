@@ -167,6 +167,10 @@ summary{font-weight:700;cursor:pointer}
 .st{width:100%;border-collapse:collapse;text-align:center}.st td{padding:10px 4px;border-bottom:1px solid #ffffff1a}
 .tbl td small{color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 .m b{color:var(--hot)}.m small{grid-column:1/-1;color:var(--mute)}
+.m .kick{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;gap:8px;margin-top:3px;font-variant-numeric:tabular-nums;direction:rtl}
+.m .kick .kday{font-size:12.5px;opacity:.75;color:var(--txt)}
+.m .kick .ktime{font-size:16px;font-weight:800;color:#fff;letter-spacing:.01em}
+.m .kick.soon .ktime{background:linear-gradient(180deg,#ffffff2b,#ffffff0d);border:1px solid #ffffff3d;border-radius:999px;padding:1px 12px;box-shadow:0 2px 8px #0004}
 .dock a{padding:10px 9px}
 .team{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.team img{width:44px;height:44px;object-fit:contain}
 /* views */
@@ -331,12 +335,12 @@ dialog#day header,dialog#late header,dialog#skin header{background:none}
 .pname{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;opacity:.85;position:relative;z-index:2}
 .pname small{opacity:.6;font-variant-numeric:tabular-nums}
 .pname.top{margin-bottom:.5em}.pname.bot{margin-top:.5em}
-.half{display:flex;flex-direction:column;gap:.55em;position:relative;z-index:2}
+.half{display:flex;flex-direction:column;gap:.75em;position:relative;z-index:2}
 .half.away{padding-bottom:.5em}.half.home{padding-top:.5em}
-.prow{display:flex;justify-content:space-around;gap:.3em}
+.prow{display:flex;justify-content:space-around;gap:.4em}
 .pl{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;flex:1}
 .pl b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.92);color:#111;font-size:11.5px;font-weight:700;box-shadow:0 2px 6px #0006}
-.pl i{font-style:normal;font-size:10px;line-height:1.15;text-align:center;color:#e9e9ee;text-shadow:0 1px 3px #000a;max-width:6.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl i{font-style:normal;font-size:10.5px;line-height:1.15;text-align:center;color:#eef0f4;text-shadow:0 1px 3px #000a;max-width:6.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;unicode-bidi:isolate;writing-mode:horizontal-tb;transform:none}
 details.lu{margin-top:.5em}details.lu summary{cursor:pointer;font-size:12.5px;opacity:.7;padding:.3em 0}
 </style>
 <script>try{document.documentElement.dataset.skin=localStorage.getItem("skin")||""}catch(e){}</script>
@@ -765,8 +769,14 @@ async function openMatch(id){
     const off = (gi.officials||[]).map(o => o.displayName).filter(Boolean); if(off.length) info.push(["الحكم", off.join(" · ")]);
     info.push(["البطولة", m.l]);
     let infoHtml = `<table class="st info">${info.map(([k,v]) => `<tr><td>${esc(k)}</td><td><bdi>${esc(v)}</bdi></td></tr>`).join("")}</table>`;
+    const hcomps = ((((d.header||{}).competitions||[])[0]||{}).competitors)||[];
+    const hName = t => {
+      const id = String(((t.team||{}).id)||"");
+      const c = hcomps.find(x => String((((x.team||{}).id)||x.id)||"") === id);
+      return ((c && c.team && c.team.displayName) || (t.team||{}).displayName || "").trim();
+    };
     for(const t of (d.lastFiveGames||[])){
-      infoHtml += formRow((t.team||{}).displayName || "", t.events || []);
+      infoHtml += formRow(hName(t), t.events || []);
     }
     const tabs = [
       {label:"الملخص", html:summary},
@@ -794,8 +804,10 @@ $("matches").addEventListener("click", e => { const d = e.target.closest("[data-
 function matchRow(m){
   const can = m.id && SLUGS[m.l];
   const live = m.live ? String(m.live).replace(/[^0-9+]/g, "") : "";
-  const when = new Date(m.s).toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"});
-  return `<div class="m" ${can ? `data-m="${esc(m.id)}"` : ""}><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${live ? `<em class="live">دقيقة ${esc(live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small class="kick">${esc(when)}</small></div>`;
+  const dt = new Date(m.s);
+  const kday = dt.toLocaleString("ar-EG",{timeZone:"Africa/Cairo",weekday:"long",day:"numeric",month:"numeric"});
+  const ktime = dt.toLocaleString("ar-EG",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit"});
+  return `<div class="m" ${can ? `data-m="${esc(m.id)}"` : ""}><span class="team">${logo(m.hl)}<bdi>${esc(m.h)}</bdi></span><b>${m.score ? esc(m.score) : "ضد"}${live ? `<em class="live">دقيقة ${esc(live)}</em>` : ""}</b><span class="team">${logo(m.al)}<bdi>${esc(m.a)}</bdi></span><small class="kick${m.score ? "" : " soon"}"><span class="kday">${esc(kday)}</span><b class="ktime">${esc(ktime)}</b></small></div>`;
 }
 function groupByLeague(list, q, force){
   const names = (window.TV||{}).leagues || [...new Set(list.map(m => m.l))];
